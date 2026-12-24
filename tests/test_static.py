@@ -152,6 +152,39 @@ class Qualification(unittest.TestCase):
   budget=runpy.run_path(str(ROOT/'scripts/check_asset_budget.py'))
   sizes=budget['measure']();self.assertEqual(len(sizes),9)
   self.assertTrue(all(0<n<=budget['LIMIT'] for n in sizes.values()))
+ def test_hour7_claim_provenance(self):
+  manifest=json.loads((DIST/'evidence.json').read_text())
+  rows=manifest['claim_register'];self.assertEqual([r['id'] for r in rows],['public-ui','reported-ranking','controlled-ci','architecture','individual-attribution'])
+  page=(DIST/'evidence/index.html').read_text();self.assertIn('id="claim-register"',page)
+  for row in rows:
+   self.assertTrue(all(row.get(k) for k in ('claim','kind','scope','limit','sources')))
+   self.assertIn('id="claim-'+row['id']+'"',page)
+   for src in row['sources']:self.assertIn(src['url'],page)
+  demo=manifest['repolens']['public_illustration'];self.assertEqual(demo['ui_configurations'],16)
+  self.assertEqual(demo['prior_qualified_website_commit'],'b362617047f12c14035ad146110e369dbdc26b76')
+  self.assertTrue(demo['source'].endswith('/public/app.js'));self.assertTrue(demo['test_specification'].endswith('/tests/browser.py'))
+  self.assertTrue(demo['prior_qualification_run'].endswith('/51680318679'))
+  self.assertIn('Not independently established',rows[-1]['kind'])
+  self.assertIn('/Portfolio/evidence/#claim-register',(DIST/'repolens/index.html').read_text())
+  self.assertNotIn('/Portfolio/blob/main/scripts/recount_published_ranks.py',(DIST/'opsblaze/index.html').read_text())
+ def test_hour7_distinct_commit_roles(self):
+  m=json.loads((DIST/'evidence.json').read_text());op=m['opsblaze'];rows=op['measurements']
+  incumbent=next(r for r in rows if r['metric']=='Incumbent top-1')
+  self.assertIsNone(incumbent['commit']);self.assertEqual(incumbent['commit_role'],'incumbent_identity_not_established')
+  self.assertIsNone(op['incumbent_engine_identity'])
+  self.assertTrue(all(r['report_source_commit']==op['source_snapshot'] for r in rows if r['unit']=='ranking'))
+  self.assertTrue(all(r['commit']==op['evaluated_candidate_commit'] for r in rows if r['commit_role']=='candidate_engine'))
+  self.assertEqual(next(r['commit'] for r in rows if r['unit']=='integration'),op['ci_head_commit'])
+  self.assertEqual(len(op['native_jobs']),5);self.assertEqual(sum(j['denominator'] for j in op['native_jobs']),150)
+  ops=(DIST/'opsblaze/index.html').read_text()
+  for job in op['native_jobs']:self.assertIn(job['source'],ops)
+  self.assertIn(op['published_row_receipt']['recount_source'],ops)
+  self.assertIn('python recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json',ops)
+  self.assertIn('Not independently established',m['profile']['individual_authorship'])
+  self.assertIn('/blob/b700887defdd293356d315c458bb83ba23e61573/README.md',m['profile']['public_identity_source'])
+  page=(DIST/'evidence/index.html').read_text()
+  self.assertLess(page.index('id="claim-register"'),page.index('id="topic-search"'))
+  self.assertIn('View machine-readable evidence (JSON)',page)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

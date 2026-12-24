@@ -102,7 +102,12 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#filter').select_option('integration');expect(page.locator('tbody tr:visible')).to_have_count(1);expect(page.locator('#filter-status')).to_have_text('1 measurement shown')
     page.locator('#filter').select_option('ranking');expect(page.locator('tbody tr:visible')).to_have_count(6)
     page.locator('#filter').select_option('all');expect(page.locator('tbody tr:visible')).to_have_count(7)
-    page.goto(url+'evidence/');expect(page.locator('#source-map tbody tr')).to_have_count(5);page.locator('#search').fill('localization');expect(page.locator('#search-results li:visible')).to_have_count(2)
+    page.goto(url+'evidence/');expect(page.locator('#claim-register .competency-row')).to_have_count(5)
+    expect(page.locator('#claim-public-ui')).to_contain_text('16 finite UI configurations')
+    ev=page.request.get(url+'evidence.json');assert ev.ok
+    manifest=ev.json();assert next(r for r in manifest['opsblaze']['measurements'] if r['metric']=='Incumbent top-1')['commit'] is None
+    assert manifest['repolens']['public_illustration']['prior_qualification_run'].endswith('/51680318679')
+    expect(page.locator('#source-map tbody tr')).to_have_count(5);page.locator('#search').fill('localization');expect(page.locator('#search-results li:visible')).to_have_count(2)
     page.locator('#search').fill('not-a-real-term');expect(page.locator('#search-status')).to_contain_text('0 results. Try fewer')
     page.locator('#search').fill('SELECTION    tool');expect(page.locator('#search-results li:visible')).to_have_count(1);expect(page.locator('#search-status')).to_have_text('1 result')
     page.locator('#search-results li:visible a').click();assert page.url.endswith('profile/#competencies');expect(page.locator('.competency-row')).to_have_count(6)
