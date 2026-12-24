@@ -77,6 +77,16 @@ class Qualification(unittest.TestCase):
    self.assertTrue(any(a.get('name')=='description' for a in p.meta))
    self.assertTrue(any(a.get('property')=='og:title' for a in p.meta))
   self.assertTrue((DIST/'sitemap.xml').is_file())
+ def test_wave2_professional_sections(self):
+  home=(DIST/'index.html').read_text()
+  self.assertIn('EARLY-CAREER ENGINEER',home);self.assertIn('150/150',home);self.assertIn('9/43',home)
+  for project in ('repolens','opsblaze'):
+   t=(DIST/project/'index.html').read_text();self.assertIn('Case study sections',t);self.assertIn('30-second summary',t)
+  self.assertIn('100/101', (DIST/'opsblaze/index.html').read_text())
+ def test_wave2_evidence_map(self):
+  t=(DIST/'evidence/index.html').read_text()
+  self.assertIn('Public architecture source map',t)
+  self.assertIn('/Portfolio/opsblaze/#component-5',t)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

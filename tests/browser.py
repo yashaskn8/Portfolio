@@ -40,16 +40,37 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#theme').click();theme=page.evaluate('document.documentElement.dataset.theme')
     assert theme in ('light','dark');page.reload();assert page.evaluate('document.documentElement.dataset.theme')==theme
     page.goto(url+'repolens/');page.locator('details summary').first.click();expect(page.locator('details').first).to_have_attribute('open','')
-    page.locator('#toy-input').select_option('even');expect(page.locator('#toy-output')).to_contain_text('toy output 3')
-    page.locator('#toy-input').select_option('odd');expect(page.locator('#toy-output')).to_contain_text('2.5')
-    page.goto(url+'opsblaze/');page.locator('#toy-missing').check();expect(page.locator('#toy-output')).to_contain_text('Dependency observation missing')
+    for pair,observed,expected in [('even','3','3'),('odd','2','2.5'),('negative','-3','-2.5'),('zero','0','0')]:
+     page.locator('#toy-input').select_option(pair);expect(page.locator('#toy-observed')).to_have_text(observed);expect(page.locator('#toy-expected')).to_have_text(expected)
+    page.locator('#toy-input').select_option('negative');expect(page.locator('#toy-verdict')).to_have_text('Mismatch')
+    page.locator('#toy-operator').select_option('true');expect(page.locator('#toy-observed')).to_have_text('-2.5');expect(page.locator('#toy-verdict')).to_have_text('Agrees on this input')
+    page.locator('#toy-contract').check();expect(page.locator('#toy-verdict')).to_have_text('Unknown');expect(page.locator('#toy-expected')).to_have_text('Not provided');expect(page.locator('#toy-reference')).not_to_be_visible()
+    page.locator('#toy-contract').uncheck();expect(page.locator('#toy-expected')).to_have_text('-2.5');expect(page.locator('#toy-reference')).to_be_visible()
+    page.locator('nav[aria-label="Case study sections"] a[href="#architecture"]').click();assert page.url.endswith('#architecture')
+    page.locator('nav[aria-label="Case study sections"] a[href="#overview"]').click();assert page.url.endswith('#overview')
+    page.goto(url+'opsblaze/');expect(page.locator('#toy-observation')).to_be_visible()
+    page.locator('#toy-missing').check();expect(page.locator('#toy-output')).to_contain_text('Dependency observation missing');expect(page.locator('#toy-observation')).not_to_be_visible();assert 'database connection error' not in page.locator('#demo pre').inner_text()
+    page.locator('#toy-missing').uncheck();expect(page.locator('#toy-observation')).to_be_visible()
+    page.locator('nav[aria-label="Case study sections"] a[href="#benchmarks"]').click();assert page.url.endswith('#benchmarks')
     page.locator('#filter').select_option('integration');expect(page.locator('tbody tr:visible')).to_have_count(1)
     page.locator('#filter').select_option('ranking');expect(page.locator('tbody tr:visible')).to_have_count(6)
     page.locator('#filter').select_option('all');expect(page.locator('tbody tr:visible')).to_have_count(7)
-    page.goto(url+'evidence/');page.locator('#search').fill('localization');expect(page.locator('#search-results li:visible')).to_have_count(2)
+    page.goto(url+'evidence/');expect(page.locator('#source-map tbody tr')).to_have_count(5);page.locator('#search').fill('localization');expect(page.locator('#search-results li:visible')).to_have_count(2)
     page.locator('#search').fill('not-a-real-term');expect(page.locator('#search-status')).to_have_text('0 results')
     page.locator('#search').fill('');expect(page.locator('#search-results li:visible')).to_have_count(8)
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, toy controls, filters, search','result':'pass'})
+    page.set_viewport_size({'width':390,'height':844});page.goto(url)
+    expect(page.locator('.hero-main')).to_contain_text('YASHAS K N')
+    expect(page.locator('.hero-brief')).to_contain_text('OpsBlaze')
+    for el in page.locator('.hero-brief h2').all():
+     box=el.bounding_box();assert box and box['y']+box['height']<=844,(name,'project heading below first fold',box)
+    page.locator('.hero-brief a').first.click();expect(page.locator('h1')).to_have_text('RepoLens')
+    if name=='chromium':
+     context.grant_permissions(['clipboard-read','clipboard-write'],origin=url.split('/Portfolio/')[0])
+     page.goto(url+'opsblaze/');page.locator('#toy-missing').check();page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
+     assert 'database connection error' not in page.evaluate('navigator.clipboard.readText()')
+     page.locator('#toy-missing').uncheck();page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
+     assert 'database connection error' in page.evaluate('navigator.clipboard.readText()')
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, four toy inputs, withheld contract, true division, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
