@@ -138,6 +138,15 @@ class Qualification(unittest.TestCase):
   repo=(DIST/'repolens/index.html').read_text()
   self.assertIn('href="#demo">Try the worked example',repo)
   self.assertLess(repo.index('The browser models four fixed'),repo.index('id="toy-operator-code"'))
+ def test_hour5_interaction_fallback(self):
+  e=(DIST/'evidence/index.html').read_text()
+  self.assertEqual(e.count('data-search='),14)
+  self.assertIn('id="search-clear"',e);self.assertIn('all topic links are available',e)
+  o=(DIST/'opsblaze/index.html').read_text();r=(DIST/'repolens/index.html').read_text()
+  self.assertIn('Copy shown observations',o);self.assertIn('Copy Python snippet',r)
+  self.assertIn('All seven measurements are shown',o);self.assertIn('a fixed example is shown',r)
+  for page in (o,r):
+   self.assertIn('class="copy-status" role="status" aria-atomic="true"',page)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
