@@ -1,0 +1,18 @@
+Built 9 HTML routes
+test_build_reproducible (__main__.Qualification.test_build_reproducible) ... Built 9 HTML routes
+ok
+test_claims_are_bounded (__main__.Qualification.test_claims_are_bounded) ... ok
+test_evidence_denominators (__main__.Qualification.test_evidence_denominators) ... ok
+test_labels_and_landmarks (__main__.Qualification.test_labels_and_landmarks) ... ok
+test_links_and_anchors (__main__.Qualification.test_links_and_anchors) ... ok
+test_nine_routes (__main__.Qualification.test_nine_routes) ... ok
+test_no_remote_runtime (__main__.Qualification.test_no_remote_runtime) ... ok
+test_one_heading_and_title (__main__.Qualification.test_one_heading_and_title) ... ok
+test_privacy_no_private_identity (__main__.Qualification.test_privacy_no_private_identity) ... ok
+test_seo (__main__.Qualification.test_seo) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.486s
+
+OK
+Internal link/asset references checked: 150

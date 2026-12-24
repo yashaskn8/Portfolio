@@ -1,0 +1,86 @@
+import unittest, subprocess, sys, json, re
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+ROOT=Path(__file__).resolve().parents[1]; DIST=ROOT/'dist'
+class Parser(HTMLParser):
+ def __init__(self):super().__init__();self.ids=set();self.links=[];self.errors=[];self.titles=0;self.h1=0;self.labels=[];self.elements=[];self.meta=[]
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs);self.elements.append((tag,a))
+  self.titles+=tag=='title';self.h1+=tag=='h1'
+  if 'id' in a:
+   if a['id'] in self.ids:self.errors.append('duplicate id '+a['id'])
+   self.ids.add(a['id'])
+  if tag=='label' and 'for' in a:self.labels.append(a['for'])
+  if tag=='meta':self.meta.append(a)
+  for k in ('href','src'):
+   if k in a:self.links.append((tag,a[k]))
+class Qualification(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  subprocess.run([sys.executable,str(ROOT/'build.py')],check=True)
+  cls.pages={}
+  for f in DIST.rglob('*.html'):
+   p=Parser();p.feed(f.read_text());cls.pages[f]=p
+ def test_nine_routes(self):self.assertEqual(len(self.pages),9)
+ def test_one_heading_and_title(self):
+  for f,p in self.pages.items():
+   with self.subTest(f=f):self.assertEqual((p.titles,p.h1),(1,1));self.assertFalse(p.errors)
+ def test_links_and_anchors(self):
+  count=0
+  for f,p in self.pages.items():
+   for tag,raw in p.links:
+    u=urlsplit(raw)
+    if u.scheme or u.netloc:continue
+    if u.path.startswith('/Portfolio/'):
+     target=DIST/unquote(u.path.removeprefix('/Portfolio/'))
+     if u.path.endswith('/'):target=target/'index.html'
+    elif not u.path:target=f
+    else:self.fail('Bad base '+raw)
+    with self.subTest(f=f,raw=raw):
+     self.assertTrue(target.is_file())
+     if u.fragment and target in self.pages:self.assertIn(unquote(u.fragment),self.pages[target].ids)
+    count+=1
+  print('Internal link/asset references checked:',count)
+ def test_labels_and_landmarks(self):
+  for f,p in self.pages.items():
+   with self.subTest(f=f):
+    self.assertTrue(set(p.labels)<=p.ids)
+    self.assertTrue(any(tag=='html' and a.get('lang')=='en' for tag,a in p.elements))
+    self.assertTrue(any(tag=='main' and a.get('id')=='main' for tag,a in p.elements))
+    self.assertTrue(any(tag=='nav' and a.get('aria-label') for tag,a in p.elements))
+ def test_no_remote_runtime(self):
+  for f,p in self.pages.items():
+   for tag,raw in p.links:
+    if tag in {'script','img','iframe','link'} and urlsplit(raw).netloc:
+     self.assertTrue(tag=='link' and raw.startswith('https://yashaskn8.github.io/Portfolio/'))
+ def test_claims_are_bounded(self):
+  p=(DIST/'repolens/index.html').read_text()
+  self.assertIn('Restricted source',p);self.assertIn('not a live engine',p)
+  self.assertNotRegex(p,r'\b\d+/164\b')
+  p=(DIST/'opsblaze/index.html').read_text()
+  self.assertIn('not RCA accuracy',p);self.assertIn('not production efficacy',p)
+  self.assertNotIn('production-proven system',p)
+ def test_evidence_denominators(self):
+  data=json.loads((DIST/'evidence.json').read_text())
+  rows=data['opsblaze']['measurements']
+  self.assertEqual([(r['numerator'],r['denominator']) for r in rows],[(9,43),(7,43),(22,43),(33,43),(0,9),(0,1),(150,150)])
+  self.assertTrue(all(0<=r['numerator']<=r['denominator'] and r['source'].startswith('https://github.com/yashaskn8/OpsBlaze/') for r in rows))
+ def test_privacy_no_private_identity(self):
+  for f in DIST.rglob('*'):
+   if f.is_file():
+    t=f.read_text(errors='replace')
+    self.assertNotRegex(t,r'(?i)(-----BEGIN .*PRIVATE KEY-----|gh[pousr]_[a-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|[\w.+-]+@(?:gmail|outlook|yahoo)\.com)')
+    self.assertNotRegex(t,r'RepoLens/(?:blob|tree|commit)/[0-9a-f]{40}')
+ def test_seo(self):
+  for f,p in self.pages.items():
+   self.assertTrue(any(a.get('name')=='description' for a in p.meta))
+   self.assertTrue(any(a.get('property')=='og:title' for a in p.meta))
+  self.assertTrue((DIST/'sitemap.xml').is_file())
+ def test_build_reproducible(self):
+  import hashlib
+  first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
+  subprocess.run([sys.executable,str(ROOT/'build.py')],check=True)
+  second={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
+  self.assertEqual(first,second)
+if __name__=='__main__':unittest.main(verbosity=2)

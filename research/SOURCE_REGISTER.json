@@ -1,0 +1,506 @@
+[
+  {
+    "category": "Portfolio precedents",
+    "url": "https://brittanychiang.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "concise role, featured work, skip link.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: concise role, featured work, skip link."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://leerob.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "short identity, indexed notes.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: short identity, indexed notes."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://huyenchip.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "AI mission, publications and technical links.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: AI mission, publications and technical links."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://eugeneyan.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "writing, talks, prototypes, topics.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: writing, talks, prototypes, topics."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://simonwillison.net/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "dated notes, tools, search.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: dated notes, tools, search."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://karpathy.ai/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "chronology and educational outputs.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: chronology and educational outputs."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://www.joshwcomeau.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "educational visual explanations.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: educational visual explanations."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://lilianweng.github.io/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "technical notes by dates/tags.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: technical notes by dates/tags."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://hamel.dev/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "applied evaluation writing.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: applied evaluation writing."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://www.ruder.io/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "papers and talks separated.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: papers and talks separated."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://www.andrewng.org/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "direct source and credibility links.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: direct source and credibility links."
+  },
+  {
+    "category": "Portfolio precedents",
+    "url": "https://www.sh-reya.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "research CV and external evidence.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: research CV and external evidence."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://www.anthropic.com/careers",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "independently inspectable research and open source; code interview.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: independently inspectable research and open source; code interview."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://openai.com/interview-guide/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "communication and learning.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: communication and learning."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://eugeneyan.com/writing/how-to-interview/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "individual decisions, data literacy and evaluation.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: individual decisions, data literacy and evaluation."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://docs.github.com/en/account-and-profile/tutorials/using-your-github-profile-to-enhance-your-resume",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "concise biography and pinned best work.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: concise biography and pinned best work."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://services.google.com/fh/files/misc/preparing_for_google_technical_internship_interviews.pdf",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "substantiate resume claims, explain code and tradeoffs.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: substantiate resume claims, explain code and tradeoffs."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "applied reasoning, testing and distributed systems.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: applied reasoning, testing and distributed systems."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://careers.microsoft.com/v2/global/en/hiring-tips/student-interviewing",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "communication, critical thinking and work examples.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: communication, critical thinking and work examples."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://www.amazon.jobs/content/en-gb/how-we-hire/interview-prep/software-development-topics",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "coding and system design.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: coding and system design."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://handbook.gitlab.com/handbook/company/culture/all-remote/internship/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "self-learning, documentation and async.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: self-learning, documentation and async."
+  },
+  {
+    "category": "Hiring and careers",
+    "url": "https://handbook.gitlab.com/handbook/company/working-groups/ai-native-hiring/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "proposed pilot, validation and code comprehension; not final policy.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: proposed pilot, validation and code comprehension; not final policy."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "publication_date": "2024-12-19",
+    "checked": "2026-12-24",
+    "observation": "workflows versus agents, composable designs.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: workflows versus agents, composable designs."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://huyenchip.com/2025/01/07/agents.html",
+    "publication_date": "2025-01-07",
+    "checked": "2026-12-24",
+    "observation": "tools, planning, failures and evaluation.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: tools, planning, failures and evaluation."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://huggingface.co/learn/agents-course/unit1/introduction",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "action/observation, tools.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: action/observation, tools."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://hamel.dev/blog/posts/evals/",
+    "publication_date": "2024-03-29",
+    "checked": "2026-12-24",
+    "observation": "scoped task-specific evaluation.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: scoped task-specific evaluation."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://lilianweng.github.io/posts/2023-06-23-agent/",
+    "publication_date": "2023-06-23",
+    "checked": "2026-12-24",
+    "observation": "planning, memory and tools.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: planning, memory and tools."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "denominators and thresholds.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: denominators and thresholds."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://martinfowler.com/articles/cd4ml.html",
+    "publication_date": "2019-09-19",
+    "checked": "2026-12-24",
+    "observation": "version code/data/models for reproducibility.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: version code/data/models for reproducibility."
+  },
+  {
+    "category": "AI engineering",
+    "url": "https://madewithml.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "evaluation, lifecycle and monitoring.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: evaluation, lifecycle and monitoring."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://www.youtube.com/watch?v=LzeC1AQ-U5o",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "systems integration versus demos.",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: systems integration versus demos."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://www.youtube.com/watch?v=qBHfQT3YtyY",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "structured outputs, retrieval and evaluation topics.",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: structured outputs, retrieval and evaluation topics."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://www.youtube.com/watch?v=uVqfYkcodeE",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "ML drift, data quality and telemetry.",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: ML drift, data quality and telemetry."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://www.youtube.com/watch?v=WFAe-Kv3WQs",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "worked technical interview example at 2:41 (publisher chapters).",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: worked technical interview example at 2:41 (publisher chapters)."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://www.youtube.com/watch?v=cSIMVYjVF28",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "career and engineering discussion (companion https://newsletter.pragmaticengineer.com/p/the-pragmatic-engineer-ama).",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: career and engineering discussion (companion https://newsletter.pragmaticengineer.com/p/the-pragmatic-engineer-ama)."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://www.youtube.com/watch?v=bn-DQCifeQQ",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "responsive CSS; layout chapter 24:08.",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: responsive CSS; layout chapter 24:08."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://www.aakashg.com/hamel-shreya-ai-evals-step-by-step/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "transcript, 5:26 observability, 13:05 trace analysis.",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: transcript, 5:26 observability, 13:05 trace analysis."
+  },
+  {
+    "category": "Video and interview descriptions / transcripts",
+    "url": "https://vanishinggradients.fireside.fm/60",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "episode description, human review and task-specific error analysis.",
+    "method": "publisher text or transcript",
+    "implication": "Apply to portfolio review: episode description, human review and task-specific error analysis."
+  },
+  {
+    "category": "Standards and UX",
+    "url": "https://www.w3.org/TR/WCAG22/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "conformance target, not certification.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: conformance target, not certification."
+  },
+  {
+    "category": "Standards and UX",
+    "url": "https://www.w3.org/WAI/test-evaluate/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "automated checks not sufficient.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: automated checks not sufficient."
+  },
+  {
+    "category": "Standards and UX",
+    "url": "https://web.dev/articles/vitals",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "field vs lab and LCP/INP/CLS.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: field vs lab and LCP/INP/CLS."
+  },
+  {
+    "category": "Standards and UX",
+    "url": "https://developer.chrome.com/docs/lighthouse/performance/performance-scoring",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "scores vary.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: scores vary."
+  },
+  {
+    "category": "Standards and UX",
+    "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "crawlable descriptions.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: crawlable descriptions."
+  },
+  {
+    "category": "Standards and UX",
+    "url": "https://www.nngroup.com/articles/how-users-read-on-the-web/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "scan-friendly headings.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: scan-friendly headings."
+  },
+  {
+    "category": "Product references",
+    "url": "https://linear.app/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "workflow story.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: workflow story."
+  },
+  {
+    "category": "Product references",
+    "url": "https://vercel.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "composable capabilities.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: composable capabilities."
+  },
+  {
+    "category": "Product references",
+    "url": "https://stripe.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "task/outcome framing.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: task/outcome framing."
+  },
+  {
+    "category": "Product references",
+    "url": "https://www.anthropic.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "research/system-card links.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: research/system-card links."
+  },
+  {
+    "category": "Product references",
+    "url": "https://openai.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "dated research and product distinctions.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: dated research and product distinctions."
+  },
+  {
+    "category": "Product references",
+    "url": "https://huggingface.co/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "typed searchable resources.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: typed searchable resources."
+  },
+  {
+    "category": "Product references",
+    "url": "https://grafana.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "operational signal categories.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: operational signal categories."
+  },
+  {
+    "category": "Product references",
+    "url": "https://temporal.io/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "execution and documentation.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: execution and documentation."
+  },
+  {
+    "category": "Product references",
+    "url": "https://sentry.io/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "distinct signal categories.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: distinct signal categories."
+  },
+  {
+    "category": "Product references",
+    "url": "https://www.langchain.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "run/evaluate/govern.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: run/evaluate/govern."
+  },
+  {
+    "category": "Product references",
+    "url": "https://wandb.ai/site/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "traces, evaluations and monitoring.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: traces, evaluations and monitoring."
+  },
+  {
+    "category": "Product references",
+    "url": "https://github.com/",
+    "publication_date": null,
+    "checked": "2026-12-24",
+    "observation": "code review, CI and docs.",
+    "method": "accessible primary page",
+    "implication": "Apply to portfolio review: code review, CI and docs."
+  }
+]

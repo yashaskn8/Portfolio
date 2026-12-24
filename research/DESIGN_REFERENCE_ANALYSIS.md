@@ -1,0 +1,3 @@
+# Design decision: Field Notes
+Three materially different directions: A editorial ivory/forest, scores 5/5 for credibility, usability, distinction and mobile; B instrument panel, 4/4/3/3, risks presenting a simulated product rather than a person; C architecture atlas, 4/3/5/3, risks hiding identity and mobile discoverability. Internal qualitative ratings only.
+Use A: paper #f5f3ec, dark forest #101917, accent #0d6954 / #8ee1c0. System type, labeled linework, visible keyboard focus, 44px controls, 320px reflow, responsive grids, no remote fonts or logos. No copied design. Source observations in PROFESSIONAL_RESEARCH.md.

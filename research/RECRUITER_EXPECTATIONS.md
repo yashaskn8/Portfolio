@@ -1,0 +1,2 @@
+# Recruiter expectations
+Identity + two case studies + GitHub in ten seconds; evidence badges distinguish source implementation, CI, benchmark report and arithmetic replay. No senior-role, employment, or certification claims. Deeper reading covers what was measured, the denominator and limitations. Interview preparation emphasizes explaining tradeoffs, AI assistance and individual ownership honestly, not rehearsing fabricated contributions.
