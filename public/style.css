@@ -33,3 +33,6 @@
 /* Hour 1: direct evidence pathways, with readable and keyboard-visible links. */
 #focus .card a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
 .review-steps{padding-left:1.5rem;max-width:76ch}.review-steps li{padding:.45rem 0}.review-steps a{font-weight:650}
+
+/* Evidence rows use native term/description semantics; status is text, not a control. */
+.competencies{max-width:unset}.competency-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.5rem 1.5rem;padding:1rem 0;border-top:1px solid var(--rule)}.competency-row dd{margin:0;min-width:0}.competency-row dd p{margin:.35rem 0}.evidence-label{display:block;font-size:.85rem;color:var(--muted)}@media(max-width:680px){.competency-row{grid-template-columns:1fr;gap:.25rem}}

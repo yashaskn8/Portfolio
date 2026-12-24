@@ -98,6 +98,17 @@ class Qualification(unittest.TestCase):
   self.assertIn('FRESH_EVALUATION_MANIFEST.json',ops)
   c=json.loads((DIST/'evidence.json').read_text())['opsblaze']['published_system_comparison'];self.assertEqual(c['bank']['candidate_top1']+c['telecom']['candidate_top1'],9);self.assertEqual(c['bank']['incumbent_top1']+c['telecom']['incumbent_top1'],7);self.assertEqual(c['bank']['denominator']+c['telecom']['denominator'],43)
   self.assertNotIn('UNPUBLISHED',(DIST/'writing/index.html').read_text())
+ def test_hour2_competency_evidence(self):
+  profile=(DIST/'profile/index.html').read_text()
+  self.assertEqual(profile.count('class="competency-row"'),6)
+  self.assertIn('Not demonstrated',profile);self.assertIn('not proof of individual authorship',profile)
+  self.assertIn('not model-generated structured output',profile)
+  self.assertIn('/Portfolio/profile/#competencies',(DIST/'index.html').read_text())
+  self.assertIn('/Portfolio/profile/#competencies',(DIST/'evidence/index.html').read_text())
+  rows=json.loads((DIST/'evidence.json').read_text())['competencies']
+  self.assertEqual(len(rows),6);self.assertEqual(rows[-1]['verification'],'Not demonstrated');self.assertEqual(rows[-1]['sources'],[])
+  self.assertTrue(all(row['sources'] for row in rows[:-1]))
+  self.assertIn('published top-1: 9/43',(DIST/'index.html').read_text())
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
