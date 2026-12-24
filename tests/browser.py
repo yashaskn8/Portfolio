@@ -58,6 +58,8 @@ with tempfile.TemporaryDirectory() as tmp:
     page.goto(url+'evidence/');expect(page.locator('#source-map tbody tr')).to_have_count(5);page.locator('#search').fill('localization');expect(page.locator('#search-results li:visible')).to_have_count(2)
     page.locator('#search').fill('not-a-real-term');expect(page.locator('#search-status')).to_have_text('0 results')
     page.locator('#search').fill('');expect(page.locator('#search-results li:visible')).to_have_count(8)
+    page.goto(url);page.locator('#focus a[href="/Portfolio/repolens/#demo"]').click();assert page.url.endswith('repolens/#demo');expect(page.locator('#demo')).to_be_visible()
+    page.goto(url+'profile/');page.locator('#review-path a[href="/Portfolio/opsblaze/#benchmark-insights"]').click();assert page.url.endswith('opsblaze/#benchmark-insights');expect(page.locator('#benchmark-insights')).to_be_visible()
     page.set_viewport_size({'width':390,'height':844});page.goto(url)
     expect(page.locator('.hero-main')).to_contain_text('YASHAS K N')
     expect(page.locator('.hero-brief')).to_contain_text('OpsBlaze')

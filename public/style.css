@@ -30,3 +30,6 @@
 .brief-proof{font-size:.79rem;color:var(--accent);font-weight:650}.note-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem 1.7rem;padding-left:1.4rem}.note-links a{display:inline-flex;min-height:44px;align-items:center;font-weight:650}
 @media(min-width:360px) and (max-width:780px){.hero-brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .6rem}.brief-head,.brief-foot{grid-column:1/-1}.brief-item{display:block;border-bottom:1px solid var(--rule);padding:.7rem .15rem}.brief-index{display:none}.brief-item+.brief-item{border-left:1px solid var(--rule);padding-left:.65rem}.brief-item p{font-size:.82rem;line-height:1.45}.brief-item h2{font-size:1.32rem}.brief-item .eyebrow{font-size:.65rem}.brief-item a{font-size:.82rem}}
 @media(max-width:780px){.note-links{grid-template-columns:1fr}.hero-main .actions{gap:.35rem}.hero-main .actions .button{padding:.5rem .56rem}.hero-main .role-line{margin-top:.5rem;font-size:.85rem}.home-hero h1{margin:.22em 0 .3em}}
+/* Hour 1: direct evidence pathways, with readable and keyboard-visible links. */
+#focus .card a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.review-steps{padding-left:1.5rem;max-width:76ch}.review-steps li{padding:.45rem 0}.review-steps a{font-weight:650}

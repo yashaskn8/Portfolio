@@ -87,6 +87,17 @@ class Qualification(unittest.TestCase):
   t=(DIST/'evidence/index.html').read_text()
   self.assertIn('Public architecture source map',t)
   self.assertIn('/Portfolio/opsblaze/#component-5',t)
+ def test_hour1_recruiter_evidence_path(self):
+  home=(DIST/'index.html').read_text();profile=(DIST/'profile/index.html').read_text()
+  for path in ('/Portfolio/repolens/#demo','/Portfolio/opsblaze/#engineering-decisions','/Portfolio/opsblaze/#benchmarks'):
+   self.assertIn(path,home)
+  self.assertIn('id="review-path"',profile);self.assertIn('/Portfolio/opsblaze/#benchmark-insights',profile)
+  rep=(DIST/'repolens/index.html').read_text();self.assertIn('Reproduce the public teaching example',rep)
+  self.assertIn('not execution or validation of RepoLens itself',rep)
+  ops=(DIST/'opsblaze/index.html').read_text();self.assertIn('5/27 to 7/27',ops);self.assertIn('2/16',ops)
+  self.assertIn('FRESH_EVALUATION_MANIFEST.json',ops)
+  c=json.loads((DIST/'evidence.json').read_text())['opsblaze']['published_system_comparison'];self.assertEqual(c['bank']['candidate_top1']+c['telecom']['candidate_top1'],9);self.assertEqual(c['bank']['incumbent_top1']+c['telecom']['incumbent_top1'],7);self.assertEqual(c['bank']['denominator']+c['telecom']['denominator'],43)
+  self.assertNotIn('UNPUBLISHED',(DIST/'writing/index.html').read_text())
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
