@@ -40,12 +40,42 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#theme').click();theme=page.evaluate('document.documentElement.dataset.theme')
     assert theme in ('light','dark');page.reload();assert page.evaluate('document.documentElement.dataset.theme')==theme
     page.goto(url+'repolens/');page.locator('details summary').first.click();expect(page.locator('details').first).to_have_attribute('open','')
-    for pair,observed,expected in [('even','3','3'),('odd','2','2.5'),('negative','-3','-2.5'),('zero','0','0')]:
-     page.locator('#toy-input').select_option(pair);expect(page.locator('#toy-observed')).to_have_text(observed);expect(page.locator('#toy-expected')).to_have_text(expected)
-    page.locator('#toy-input').select_option('negative');expect(page.locator('#toy-verdict')).to_have_text('Mismatch')
-    page.locator('#toy-operator').select_option('true');expect(page.locator('#toy-observed')).to_have_text('-2.5');expect(page.locator('#toy-verdict')).to_have_text('Agrees on this input')
-    page.locator('#toy-contract').check();expect(page.locator('#toy-verdict')).to_have_text('Unknown');expect(page.locator('#toy-expected')).to_have_text('Not provided');expect(page.locator('#toy-reference')).not_to_be_visible()
-    page.locator('#toy-contract').uncheck();expect(page.locator('#toy-expected')).to_have_text('-2.5');expect(page.locator('#toy-reference')).to_be_visible()
+    # Explicit literal reference values; do not derive expectations with the UI algorithm.
+    # Four fixed inputs x two operators x two presentation states = 16 UI configurations.
+    # These are checks of the portfolio teaching interaction, not engine test cases.
+    cases=[
+     ('odd','floor','//','2','2.5','Mismatch'),
+     ('odd','true','/','2.5','2.5','Agrees on this input'),
+     ('even','floor','//','3','3','Agrees on this input'),
+     ('even','true','/','3','3','Agrees on this input'),
+     ('negative','floor','//','-3','-2.5','Mismatch'),
+     ('negative','true','/','-2.5','-2.5','Agrees on this input'),
+     ('zero','floor','//','0','0','Agrees on this input'),
+     ('zero','true','/','0','0','Agrees on this input'),
+    ]
+    toy_states=0
+    for pair,operator,symbol,observed,expected,known in cases:
+     page.locator('#toy-input').select_option(pair)
+     page.locator('#toy-operator').select_option(operator)
+     for withheld in (False,True):
+      page.locator('#toy-contract').set_checked(withheld)
+      expect(page.locator('#toy-operator-code')).to_have_text(symbol)
+      expect(page.locator('#toy-observed')).to_have_text(observed)
+      expect(page.locator('#toy-expected')).to_have_text('Not provided' if withheld else expected)
+      expect(page.locator('#toy-verdict')).to_have_text('Unknown' if withheld else known)
+      if withheld:
+       expect(page.locator('#toy-reference')).not_to_be_visible()
+       expect(page.locator('#toy-output')).to_contain_text('without a behavior contract')
+      else:
+       expect(page.locator('#toy-reference')).to_be_visible()
+       expect(page.locator('#toy-output')).to_contain_text('Mismatch' if known=='Mismatch' else 'Agrees on this input; no universal proof')
+      toy_states+=1
+     # Restore contract each time: no state leakage across subsequent operator/input.
+     page.locator('#toy-contract').uncheck()
+     expect(page.locator('#toy-expected')).to_have_text(expected)
+     expect(page.locator('#toy-verdict')).to_have_text(known)
+     expect(page.locator('#toy-reference')).to_be_visible()
+    assert toy_states==16
     page.locator('nav[aria-label="Case study sections"] a[href="#architecture"]').click();assert page.url.endswith('#architecture')
     page.locator('nav[aria-label="Case study sections"] a[href="#overview"]').click();assert page.url.endswith('#overview')
     page.goto(url+'opsblaze/');expect(page.locator('#toy-observation')).to_be_visible()
@@ -75,7 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
      assert 'database connection error' not in page.evaluate('navigator.clipboard.readText()')
      page.locator('#toy-missing').uncheck();page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
      assert 'database connection error' in page.evaluate('navigator.clipboard.readText()')
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, four toy inputs, withheld contract, true division, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','result':'pass'})
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):

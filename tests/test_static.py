@@ -109,6 +109,27 @@ class Qualification(unittest.TestCase):
   self.assertEqual(len(rows),6);self.assertEqual(rows[-1]['verification'],'Not demonstrated');self.assertEqual(rows[-1]['sources'],[])
   self.assertTrue(all(row['sources'] for row in rows[:-1]))
   self.assertIn('published top-1: 9/43',(DIST/'index.html').read_text())
+ def test_demo_methodology_scope(self):
+  page=(DIST/'repolens/index.html').read_text()
+  self.assertIn('16 configurations: four pairs × two operators × two contract states',page)
+  self.assertIn('does not execute the displayed Python snippet or the RepoLens engine',page)
+  self.assertIn('The reference means are 2.5, 3, -2.5 and 0 respectively.',page)
+  self.assertIn('id="toy-operator-code"',page)
+ def test_hour3_benchmark_receipt_and_scope(self):
+  p=(DIST/'opsblaze/index.html').read_text()
+  self.assertIn('34/43 first-rank misses',p)
+  self.assertIn('incumbent per-case ranks are not in this artifact',p)
+  self.assertIn('not proof of a code regression',p)
+  self.assertIn('Native qualification run',p);self.assertIn('Published case ranks',p)
+  row=p.split('<tr data-kind="integration">')[1].split('</tr>')[0]
+  self.assertNotIn('class="bar"',row)
+  e=json.loads((DIST/'evidence.json').read_text())['opsblaze']['published_row_receipt']
+  self.assertEqual((e['candidate_unique_rows'],e['candidate_top1_misses'],e['candidate_outside_top5']),(43,34,10))
+  self.assertFalse(e['incumbent_per_case_rows_available'])
+  import runpy
+  checker=runpy.run_path(str(ROOT/'scripts/recount_published_ranks.py'))
+  self.assertEqual(e['manifest_sha256'],checker['MANIFEST']);self.assertEqual(e['report_sha256'],checker['REPORT'])
+  with self.assertRaises(ValueError):checker['recount'](b'{}',b'{}')
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
