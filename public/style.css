@@ -54,3 +54,15 @@
 @media(min-width:1000px){.benchmark-table .measurement-result .count,.benchmark-table .measurement-percent{display:inline-block}.benchmark-table .measurement-percent{margin-inline-start:.6rem}.benchmark-table .bar{margin-top:.35rem}}
 
 .search-controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin:.8rem 0}.search-controls label{flex:1 1 16rem;margin:0}.search-controls input{display:block;width:100%;margin-top:.3rem}.search-controls button{flex:none}.search-controls+ [role=status]{font-weight:650}#search-results li{margin-block:.45rem}
+
+/* Preserve reflow when users enlarge text or override spacing. */
+main{overflow-wrap:anywhere}
+.header-inner>*{min-width:0}
+.brand{max-width:100%;overflow-wrap:anywhere}
+.mark{flex-shrink:0}
+.home-hero>*,.reading-grid>*,.two>*,.three>*{min-width:0}
+.brief-head,.brief-foot,.project-head,.project-proof>*,.competency-row>*{min-width:0}
+.count{white-space:normal}
+#demo pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#demo pre code{overflow-wrap:anywhere}
+@media(max-width:780px){.home-hero,.two,.three,.reading-grid{grid-template-columns:minmax(0,1fr)}}

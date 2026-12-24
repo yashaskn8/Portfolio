@@ -23,6 +23,8 @@ jobs:
           python build.py
           python tests/test_static.py
           node --check dist/app.js
+          mkdir -p qualification
+          python scripts/check_asset_budget.py > qualification/asset-budget.json
       - name: Install pinned QA tools
         run: |
           python -m pip install -r qa/requirements.txt
@@ -35,6 +37,7 @@ jobs:
         run: |
           mkdir -p qualification
           python tests/browser.py > qualification/browser.json
+          python tests/accessibility_modes.py > qualification/accessibility-modes.json
       - name: Lighthouse laboratory audit
         run: |
           mkdir -p qualification .preview
@@ -44,8 +47,13 @@ jobs:
           trap 'kill $SERVER' EXIT
           sleep 2
           export CHROME_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
-          qa/node_modules/.bin/lighthouse http://127.0.0.1:8000/Portfolio/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=qualification/lighthouse.json --quiet
-          python scripts/check_lighthouse.py qualification/lighthouse.json
+          for route in home repolens opsblaze evidence profile writing; do
+            path="$route/"
+            output="qualification/lighthouse-$route.json"
+            if [ "$route" = home ]; then path=""; output="qualification/lighthouse.json"; fi
+            qa/node_modules/.bin/lighthouse "http://127.0.0.1:8000/Portfolio/$path" --chrome-flags="--headless --no-sandbox" --output=json --output-path="$output" --quiet
+            python scripts/check_lighthouse.py "$output"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

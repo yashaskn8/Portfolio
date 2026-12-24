@@ -29,10 +29,12 @@ jobs:
           python build.py
           python tests/test_static.py
           node --check dist/app.js
+          python scripts/check_asset_budget.py
           python -m pip install -r qa/requirements.txt
           python -m playwright install --with-deps chromium firefox webkit
           npm ci --prefix qa --ignore-scripts --no-fund --no-audit
           AXE_JS="$PWD/qa/node_modules/axe-core/axe.min.js" python tests/browser.py
+          python tests/accessibility_modes.py
           mkdir -p .preview
           ln -s ../dist .preview/Portfolio
           python -m http.server 8000 --bind 127.0.0.1 --directory .preview &
@@ -40,8 +42,12 @@ jobs:
           trap 'kill $SERVER' EXIT
           sleep 2
           export CHROME_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
-          qa/node_modules/.bin/lighthouse http://127.0.0.1:8000/Portfolio/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse.json --quiet
-          python scripts/check_lighthouse.py lighthouse.json
+          for route in home repolens opsblaze evidence profile writing; do
+            path="$route/"
+            [ "$route" = home ] && path="" || true
+            qa/node_modules/.bin/lighthouse "http://127.0.0.1:8000/Portfolio/$path" --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-$route.json" --quiet
+            python scripts/check_lighthouse.py "lighthouse-$route.json"
+          done
       - name: Require main branch
         run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b

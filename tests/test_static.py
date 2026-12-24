@@ -147,6 +147,11 @@ class Qualification(unittest.TestCase):
   self.assertIn('All seven measurements are shown',o);self.assertIn('a fixed example is shown',r)
   for page in (o,r):
    self.assertIn('class="copy-status" role="status" aria-atomic="true"',page)
+ def test_hour6_static_asset_budget(self):
+  import runpy
+  budget=runpy.run_path(str(ROOT/'scripts/check_asset_budget.py'))
+  sizes=budget['measure']();self.assertEqual(len(sizes),9)
+  self.assertTrue(all(0<n<=budget['LIMIT'] for n in sizes.values()))
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
