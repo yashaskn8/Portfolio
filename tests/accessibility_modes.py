@@ -41,20 +41,28 @@ with tempfile.TemporaryDirectory() as tmp:
      page.goto(url+route);seen=[];finished=False;reverse_ok=False
      page.evaluate("window.__focusProbe={ids:new WeakMap(),next:0}")
      def focus_state():
-      return page.evaluate("""()=>{let e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e),m=window.__focusProbe;if(!m.ids.has(e))m.ids.set(e,++m.next);return{key:m.ids.get(e),tag:e.tagName,id:e.id||'',visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth,focus:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}}""")
+      return page.evaluate("""()=>{let e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e),m=window.__focusProbe;if(!m.ids.has(e))m.ids.set(e,++m.next);return{key:m.ids.get(e),tag:e.tagName,id:e.id||'',last:e===document.querySelector('footer a:last-of-type'),skip:e.classList.contains('skip'),copy:e.hasAttribute('data-copy'),visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth,focus:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}}""")
      for i in range(180):
       page.keyboard.press('Tab')
       x=focus_state()
-      if x['tag']=='BODY' or (seen and x['key']==seen[0]['key']):finished=True;break
+      if x['tag']=='BODY':break
       if any(y['key']==x['key'] for y in seen):break
       seen.append(x)
       if len(seen)==2:
        page.keyboard.press('Shift+Tab');reverse=focus_state()
        reverse_ok=reverse['key']==seen[0]['key'] and reverse['visible'] and reverse['focus']
        page.keyboard.press('Tab');reverse_ok=reverse_ok and focus_state()['key']==x['key']
+      # End on the known last document tab stop, not the browser's differing chrome/wrap behavior.
+      if x['last']:finished=True;break
      reduced=page.evaluate("""()=>matchMedia('(prefers-reduced-motion: reduce)').matches && [...document.querySelectorAll('body *')].every(e=>{let s=getComputedStyle(e);return s.animationName==='none'&&s.transitionDuration.split(',').every(v=>parseFloat(v)===0)})""")
-     ok=finished and bool(seen) and reverse_ok and reduced and all(x['visible'] and x['focus'] for x in seen)
-     row=dict(browser=name,route=route,mode='keyboard',controls=len(seen),reverse_ok=reverse_ok,reduced_motion=reduced,result='pass' if ok else 'fail',failures=[x for x in seen if not(x['visible'] and x['focus'])])
+     required={'theme'}
+     if route=='repolens/':required.update(['toy-input','toy-operator','toy-contract'])
+     if route=='opsblaze/':required.update(['toy-missing','filter'])
+     if route=='evidence/':required.update(['search','search-clear'])
+     visited={x['id'] for x in seen}
+     copy_ok=route not in ('repolens/','opsblaze/') or any(x['copy'] for x in seen)
+     ok=finished and bool(seen) and seen[0]['skip'] and required<=visited and copy_ok and reverse_ok and reduced and all(x['visible'] and x['focus'] for x in seen)
+     row=dict(browser=name,route=route,mode='keyboard',controls=len(seen),reached_footer=finished,required_controls_seen=required<=visited and copy_ok,reverse_ok=reverse_ok,reduced_motion=reduced,result='pass' if ok else 'fail',failures=[x for x in seen if not(x['visible'] and x['focus'])])
      rows.append(row)
      if not ok:errors.append(row)
  server.shutdown()
