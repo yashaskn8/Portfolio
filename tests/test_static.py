@@ -130,6 +130,14 @@ class Qualification(unittest.TestCase):
   checker=runpy.run_path(str(ROOT/'scripts/recount_published_ranks.py'))
   self.assertEqual(e['manifest_sha256'],checker['MANIFEST']);self.assertEqual(e['report_sha256'],checker['REPORT'])
   with self.assertRaises(ValueError):checker['recount'](b'{}',b'{}')
+ def test_hour4_native_measurement_tables(self):
+  ops=(DIST/'opsblaze/index.html').read_text().split('<table class="benchmark-table">')[1].split('</table>')[0]
+  self.assertEqual(ops.count('scope="col"'),2);self.assertEqual(ops.count('scope="row"'),7)
+  self.assertEqual(ops.count('class="measurement-source"'),7);self.assertEqual(ops.count('class="bar"'),4)
+  self.assertEqual(ops.count('class="measurement-scope"'),7)
+  repo=(DIST/'repolens/index.html').read_text()
+  self.assertIn('href="#demo">Try the worked example',repo)
+  self.assertLess(repo.index('The browser models four fixed'),repo.index('id="toy-operator-code"'))
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

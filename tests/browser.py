@@ -35,11 +35,28 @@ with tempfile.TemporaryDirectory() as tmp:
       assert response and response.ok,(name,width,route)
       expect(page.locator('h1')).to_have_count(1)
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(name,width,route,'page overflow')
+      if route in ('opsblaze/','repolens/'):
+       selector='#benchmarks .table-scroll' if route=='opsblaze/' else '#toy-reference'
+       region=page.locator(selector)
+       assert region.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),(name,width,route,'unnecessary table horizontal scroll')
+       if route=='opsblaze/':
+        expect(region.locator('thead th[scope=col]')).to_have_count(2)
+        expect(region.locator('tbody th[scope=row]')).to_have_count(7)
+        assert region.locator('.count').all_text_contents()==['9/43','7/43','22/43','33/43','0/9','0/1','150/150']
+        assert region.locator('.measurement-percent').all_text_contents()==['20.9%','16.3%','51.2%','76.7%','0.0%','0.0%','100.0%']
+        expect(region.locator('.measurement-source a')).to_have_count(7)
+        assert region.evaluate('(e)=>[...e.querySelectorAll(".measurement-source a")].every(a=>{const r=a.getBoundingClientRect(),b=e.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1})')
+        expect(region.locator('.bar')).to_have_count(4)
+        if width in (320,390):
+         for scope,num in [('ranking',6),('integration',1),('all',7)]:
+          page.locator('#filter').select_option(scope);expect(region.locator('tbody tr:visible')).to_have_count(num)
+       else:
+        expect(region.locator('tbody th[scope=row]')).to_have_count(4)
       results.append({'browser':name,'width':width,'route':route,'result':'pass'})
     page.goto(url);page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused()
     page.locator('#theme').click();theme=page.evaluate('document.documentElement.dataset.theme')
     assert theme in ('light','dark');page.reload();assert page.evaluate('document.documentElement.dataset.theme')==theme
-    page.goto(url+'repolens/');page.locator('details summary').first.click();expect(page.locator('details').first).to_have_attribute('open','')
+    page.goto(url+'repolens/');page.locator('.case-actions .button.primary').focus();page.keyboard.press('Enter');assert page.url.endswith('#demo');page.locator('details summary').first.click();expect(page.locator('details').first).to_have_attribute('open','')
     # Explicit literal reference values; do not derive expectations with the UI algorithm.
     # Four fixed inputs x two operators x two presentation states = 16 UI configurations.
     # These are checks of the portfolio teaching interaction, not engine test cases.
@@ -105,7 +122,7 @@ with tempfile.TemporaryDirectory() as tmp:
      assert 'database connection error' not in page.evaluate('navigator.clipboard.readText()')
      page.locator('#toy-missing').uncheck();page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
      assert 'database connection error' in page.evaluate('navigator.clipboard.readText()')
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'result':'pass'})
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'responsive_tables_checked':len(WIDTHS)*2,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
