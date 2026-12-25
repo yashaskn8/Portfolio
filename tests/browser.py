@@ -236,7 +236,24 @@ with tempfile.TemporaryDirectory() as tmp:
       assert page.url.endswith(path),(name,i,path,page.url)
       note_links+=1
     assert note_links==8
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'result':'pass'})
+    # Native return to the section index with keyboard and pointer on long mobile cases.
+    section_returns=0
+    for width in (320,390):
+     page.set_viewport_size({'width':width,'height':844})
+     for route in ('repolens/','opsblaze/'):
+      page.goto(url+route+'#limitations')
+      target=page.locator('#case-sections');back=page.locator('#limitations a[href="#case-sections"]')
+      back.focus();page.keyboard.press('Enter')
+      assert page.url.endswith('#case-sections')
+      expect(target).to_be_focused()
+      assert target.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
+      page.keyboard.press('Tab');expect(target.locator('a').first).to_be_focused()
+      page.goto(url+route+'#limitations');back.click()
+      assert page.url.endswith('#case-sections')
+      assert target.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
+      section_returns+=1
+    assert section_returns==4
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'case_section_returns_verified':section_returns,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
@@ -274,6 +291,21 @@ with tempfile.TemporaryDirectory() as tmp:
     np.set_viewport_size({'width':320,'height':844});np.goto(url+'writing/#note-4')
     np.locator('#note-4 .note-evidence a[href="/Portfolio/opsblaze/#workflow-controls"]').click()
     assert np.url.endswith('opsblaze/#workflow-controls');expect(np.locator('#workflow-controls')).to_be_visible()
+    nojs_section_returns=0
+    for width in (320,390):
+     np.set_viewport_size({'width':width,'height':844})
+     for route in ('repolens/','opsblaze/'):
+      np.goto(url+route+'#limitations');native_return=np.locator('#limitations a[href="#case-sections"]')
+      native_return.focus();np.keyboard.press('Enter');assert np.url.endswith('#case-sections')
+      expect(np.locator('#case-sections')).to_be_focused()
+      assert np.locator('#case-sections').evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
+      np.keyboard.press('Tab');expect(np.locator('#case-sections a').first).to_be_focused()
+      assert np.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+      np.goto(url+route+'#limitations');native_return.click();assert np.url.endswith('#case-sections')
+      assert np.locator('#case-sections').evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
+      nojs_section_returns+=1
+    assert nojs_section_returns==4
+    next(row for row in results if row.get('browser')==name and 'interactions' in row)['case_section_returns_nojs_verified']=nojs_section_returns
     nojs.close();context.close()
  server.shutdown()
 report={'cases':results,'errors':errors}

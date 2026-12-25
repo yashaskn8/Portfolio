@@ -320,6 +320,14 @@ class Qualification(unittest.TestCase):
    self.assertEqual(article.count('Related illustrations and evidence:'),1)
    p=Parser();p.feed(article)
    self.assertEqual([href for tag,href in p.links if tag=='a'],['/Portfolio/'+u for u in paths])
+ def test_case_index_return_link(self):
+  for route in ('repolens','opsblaze'):
+   p=self.pages[DIST/route/'index.html']
+   nav=[a for tag,a in p.elements if tag=='nav' and a.get('id')=='case-sections']
+   self.assertEqual(len(nav),1);self.assertEqual(nav[0].get('tabindex'),'-1')
+   html=(DIST/route/'index.html').read_text().split('id="limitations"',1)[1].split('</section>',1)[0]
+   self.assertIn('href="#case-sections">Back to case study sections ↑</a>',html)
+   self.assertEqual(len([1 for tag,href in p.links if tag=='a' and href=='#case-sections']),1)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
