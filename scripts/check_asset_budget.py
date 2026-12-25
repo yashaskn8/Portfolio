@@ -11,8 +11,12 @@ LIMIT=64*1024
 LIMITS={r:(LIMIT if r in ROUTES[:3] else 56*1024) for r in ROUTES}
 EXPECTED={r:{'app.js','style.css','mark.svg'} for r in ROUTES}
 EXPECTED['index.html'].add('home.css')
+for route in ROUTES:
+ if route!='opsblaze/index.html':EXPECTED[route].discard('app.js')
 EXPECTED['writing/index.html'].add('writing.css')
-EXPECTED['repolens/index.html'].update({'repolens.css','repolens.js'})
+for css,routes in {'policy.css':('privacy/index.html','accessibility/index.html','404.html'),'editorial.css':('profile/index.html','evidence/index.html','writing/index.html'),'project-base.css':('repolens/index.html','opsblaze/index.html')}.items():
+ for route in routes:EXPECTED[route].remove('style.css');EXPECTED[route].add(css)
+EXPECTED['repolens/index.html'].add('repolens.css')
 EXPECTED['opsblaze/index.html'].update({'opsblaze.css','opsblaze.js'})
 MEDIA={'index.html':{'hero-sculpture-480.webp','hero-sculpture-960.webp','hero-sculpture-1280.webp'}}
 IMAGE_LIMIT=48*1024

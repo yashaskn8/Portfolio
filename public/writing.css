@@ -34,4 +34,5 @@
 
 .note-return{display:flex;justify-content:flex-end;margin-block:-.5rem .8rem}.note-return a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.9rem}#notes-contents:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-@media(max-width:780px){main .notes-editorial .note{contain-intrinsic-size:auto 1300px}}
+/* Preserve native keyboard scroll positions through the journal and footer. */
+main .note{content-visibility:visible}

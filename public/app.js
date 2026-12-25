@@ -41,19 +41,21 @@ const toy=document.getElementById('toy-input');
 if(toy){
  const operator=document.getElementById('toy-operator'),withheld=document.getElementById('toy-contract');
  const pairs={odd:[2,3],even:[2,4],negative:[-2,-3],zero:[0,0]};
+ const setText=(key,value)=>{const el=document.getElementById('toy-'+key),text=String(value);if(el.textContent!==text)el.textContent=text};
+ const reference=document.getElementById('toy-reference');
  const update=()=>{clearCopy();const [a,b]=pairs[toy.value];const expected=(a+b)/2;const actual=operator.value==='floor'?Math.floor(expected):expected;
- document.getElementById('toy-operator-code').textContent=operator.value==='floor'?'//':'/';
- document.getElementById('toy-observed').textContent=String(actual);
- document.getElementById('toy-expected').textContent=withheld.checked?'Not provided':String(expected);
- document.getElementById('toy-reference').hidden=withheld.checked;
+ setText('operator-code',operator.value==='floor'?'//':'/');
+ setText('observed',actual);
+ setText('expected',withheld.checked?'Not provided':expected);
+ if(reference.hidden!==withheld.checked)reference.hidden=withheld.checked;
  const verdict=withheld.checked?'Unknown':actual===expected?'Agrees on this input':'Mismatch';
- document.getElementById('toy-verdict').textContent=verdict;
- document.getElementById('toy-output').textContent=withheld.checked?'UNKNOWN — without a behavior contract, an output alone establishes no defect.':`Inputs ${a}, ${b}: expected ${expected}; toy output ${actual}. `+(actual===expected?'Agrees on this input; no universal proof.':'Mismatch; inspect the selected division operation.');
+ setText('verdict',verdict);
+ setText('output',withheld.checked?'UNKNOWN — without a behavior contract, an output alone establishes no defect.':`Inputs ${a}, ${b}: expected ${expected}; toy output ${actual}. `+(actual===expected?'Agrees on this input; no universal proof.':'Mismatch; inspect the selected division operation.'));
  document.dispatchEvent(new Event('repo-example-updated'));
  };
- [toy,operator,withheld].forEach(el=>{el.addEventListener('change',update);reveal(el.closest('.js-only'))});
+ [toy,operator,withheld].forEach(el=>el.addEventListener('change',update));
  // History traversal may restore form values after pageshow; derive from the restored controls.
- window.addEventListener('pageshow',()=>{setTimeout(update,0)});update();
+ window.addEventListener('pageshow',()=>{setTimeout(update,0)});update();reveal(toy.closest('.demo-controls'));
 }
 const missing=document.getElementById('toy-missing');
 if(missing){

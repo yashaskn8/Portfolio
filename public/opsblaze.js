@@ -14,18 +14,19 @@ if(player){
  ['Orders · rising latency','The example records a later rise in orders latency. Compare dependency signals and competing hypotheses.'],
  ['Checkout · rising latency',missingControl.checked?'The upstream symptom is visible, but unavailable dependency evidence leaves the origin unresolved.':'The dependency error precedes upstream symptoms. It is a plausible contributor, not a confirmed cause.']
  ];
+ const put=(node,value)=>{if(node.textContent!==value)node.textContent=value};
+ const attr=(node,key,value)=>{if(node.getAttribute(key)!==value)node.setAttribute(key,value)};
  const render=()=>{
-  stages.forEach((button,index)=>index===position?button.setAttribute('aria-current','step'):button.removeAttribute('aria-current'));
-  byId('ops-stage-observation').textContent=missingControl.checked?'Withheld':'Connection error';
-  const [title,body]=content()[position];heading.textContent=title;description.textContent=body;
-  counter.textContent='SIGNAL '+String(position+1).padStart(2,'0')+' / 04';
-  const playing=timer!==null;play.textContent=playing?'Pause':'Play';
-  state.textContent=playing?'Playing':'Paused';
-  prev.setAttribute('aria-disabled',String(position===0));next.setAttribute('aria-disabled',String(position===3));
-  status.textContent='Stage '+(position+1)+' of 4. '+(playing?'Playing.':'Paused.');
+  stages.forEach((button,index)=>{if(index===position)attr(button,'aria-current','step');else if(button.hasAttribute('aria-current'))button.removeAttribute('aria-current')});
+  put(byId('ops-stage-observation'),missingControl.checked?'Withheld':'Connection error');
+  const [title,body]=content()[position];put(heading,title);put(description,body);
+  put(counter,'SIGNAL '+String(position+1).padStart(2,'0')+' / 04');
+  const playing=timer!==null;put(play,playing?'Pause':'Play');put(state,playing?'Playing':'Paused');
+  attr(prev,'aria-disabled',String(position===0));attr(next,'aria-disabled',String(position===3));
+  put(status,'Stage '+(position+1)+' of 4. '+title+'. '+(playing?'Playing.':'Paused.'));
  };
  const stop=()=>{if(timer!==null){clearInterval(timer);timer=null}render()};
- const move=index=>{stop();position=Math.max(0,Math.min(3,index));render()};
+ const move=index=>{position=Math.max(0,Math.min(3,index));stop()};
  play.addEventListener('click',()=>{
   if(timer!==null){stop();return}
   if(position===3)position=0;

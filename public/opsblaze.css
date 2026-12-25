@@ -2,3 +2,8 @@
 #engineering-decisions .card,#benchmark-insights .card{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:1rem 0}
 
 #engineering-decisions .card>a,#benchmark-insights .card>a,.measurement-source>a{display:inline-flex;min-height:44px;align-items:center;max-width:100%}@media(max-width:780px){#engineering-decisions,#benchmarks,#reproducibility{contain-intrinsic-size:auto 2400px}#workflow-controls,#benchmark-insights,#timeline{contain-intrinsic-size:auto 1250px}}
+
+.decision-map{max-width:42rem}.decision-map dd{margin:0;overflow-wrap:anywhere}.decision-map dt{font-weight:650}
+
+/* Fragment targets must retain stable preceding-section geometry in WebKit. */
+main>.section{content-visibility:visible}

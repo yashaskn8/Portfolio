@@ -14,6 +14,8 @@ RECOUNT_COMMAND='python recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATI
 results=[];errors=[]
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
+ def end_headers(self):
+  self.send_header("Cache-Control","no-store");super().end_headers()
 with tempfile.TemporaryDirectory() as tmp:
  Path(tmp,'Portfolio').symlink_to(ROOT/'dist',target_is_directory=True)
  server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=tmp))
@@ -23,8 +25,9 @@ with tempfile.TemporaryDirectory() as tmp:
   for name in BROWSERS:
    print(f"Qualifying browser: {name}",file=sys.stderr,flush=True)
    browser_type=getattr(pw,name)
-   kwargs={}
-   if name=='chromium' and os.environ.get('CHROMIUM_EXECUTABLE'):kwargs={'executable_path':os.environ['CHROMIUM_EXECUTABLE'],'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']}
+   override=os.environ.get(name.upper()+'_EXECUTABLE')
+   kwargs={'executable_path':override} if override else {}
+   if name=='chromium' and override:kwargs={'executable_path':os.environ['CHROMIUM_EXECUTABLE'],'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']}
    with browser_type.launch(**kwargs) as browser:
     context=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce')
     page=context.new_page()
@@ -34,7 +37,7 @@ with tempfile.TemporaryDirectory() as tmp:
      page.set_viewport_size({'width':width,'height':900 if width>=768 else 844})
      for route in ROUTES:
       response=page.goto(url+route)
-      assert response and response.ok,(name,width,route)
+      assert response and response.ok,(name,width,route,None if response is None else response.status,page.url)
       expect(page.locator('h1')).to_have_count(1)
       if route=='':
        art=page.locator('.hero-art img')
@@ -112,6 +115,8 @@ with tempfile.TemporaryDirectory() as tmp:
      ('zero','floor','//','0','0','Agrees on this input'),
      ('zero','true','/','0','0','Agrees on this input'),
     ]
+    # Leave the inspector on Compare while all sixteen UI configurations change.
+    page.locator('input[name="repo-stage"][value="compare"]').check()
     toy_states=0
     for pair,operator,symbol,observed,expected,known in cases:
      page.locator('#toy-input').select_option(pair)
@@ -128,6 +133,9 @@ with tempfile.TemporaryDirectory() as tmp:
       else:
        expect(page.locator('#toy-reference')).to_be_visible()
        expect(page.locator('#toy-output')).to_contain_text('Mismatch' if known=='Mismatch' else 'Agrees on this input; no universal proof')
+      description='Unknown: a value alone cannot establish a mismatch.' if withheld else 'Agrees on this input. Agreement alone does not prove all inputs.' if known!='Mismatch' else f'Mismatch ({observed} versus {expected}); inspect the selected division operation.'
+      expect(page.locator('#repo-stage-title')).to_have_text('Compare and localize')
+      expect(page.locator('#repo-stage-description')).to_have_text(description)
       toy_states+=1
      # Restore contract each time: no state leakage across subsequent operator/input.
      page.locator('#toy-contract').uncheck()
@@ -162,6 +170,8 @@ with tempfile.TemporaryDirectory() as tmp:
      probe=hp.locator('#toy-contract').evaluate('''e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{checked:e.checked,rect:[r.x,r.y,r.width,r.height],viewport:[innerWidth,innerHeight],scroll:scrollY,hit:hit?.tagName,hitId:hit?.id,hitLabel:hit?.closest('label')?.textContent}}''')
      print(f'Native contract checkbox failed in {name}: {probe}',file=sys.stderr,flush=True);raise
     expect(hp.locator('#toy-verdict')).to_have_text('Unknown');expect(hp.locator('#toy-observed')).to_have_text('-2.5')
+    hp.locator('input[name="repo-stage"][value="compare"]').check()
+    expect(hp.locator('#repo-stage-description')).to_have_text('Unknown: a value alone cannot establish a mismatch.')
     hp.goto(url+'opsblaze/');hp.locator('#toy-missing').check();expect(hp.locator('#toy-observation')).not_to_be_visible()
     hp.go_back(wait_until='load')
     expected_values={'odd':('2','2.5'),'even':('3','3'),'negative':('-3','-2.5'),'zero':('0','0')}
@@ -172,7 +182,16 @@ with tempfile.TemporaryDirectory() as tmp:
     expect(hp.locator('#toy-verdict')).to_have_text('Unknown' if withheld else 'Agrees on this input' if observed==mean else 'Mismatch')
     if withheld:expect(hp.locator('#toy-reference')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('without a behavior contract')
     else:expect(hp.locator('#toy-reference')).to_be_visible()
-    repo_history_state={'input':key,'operator':op,'withheld':withheld,'observed':observed}
+    stage=hp.locator('input[name="repo-stage"]:checked').input_value()
+    a,b={'odd':(2,3),'even':(2,4),'negative':(-2,-3),'zero':(0,0)}[key]
+    titles={'inputs':'Select fixed inputs','operator':'Inspect the operator','contract':'Establish expected behavior','compare':'Compare and localize'}
+    descriptions={'inputs':f'Arguments: {a}, {b}. Sum: {a+b}. Four fixed pairs, not a repository scan.',
+     'operator':f'{"Floor division //" if op=="floor" else "True division /"} gives the displayed toy output {observed}.',
+     'contract':'Contract withheld from verdict. Reference values remain in page source.' if withheld else f'The arithmetic mean contract gives expected value {mean}.',
+     'compare':'Unknown: a value alone cannot establish a mismatch.' if withheld else 'Agrees on this input. Agreement alone does not prove all inputs.' if observed==mean else f'Mismatch ({observed} versus {mean}); inspect the selected division operation.'}
+    expect(hp.locator('#repo-stage-title')).to_have_text(titles[stage])
+    expect(hp.locator('#repo-stage-description')).to_have_text(descriptions[stage])
+    repo_history_state={'input':key,'operator':op,'withheld':withheld,'observed':observed,'inspector_stage':stage}
     hp.go_forward(wait_until='load');hidden=hp.locator('#toy-missing').is_checked()
     if hidden:
      expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Dependency observation missing')
@@ -190,7 +209,20 @@ with tempfile.TemporaryDirectory() as tmp:
     ev=page.request.get(url+'evidence.json');assert ev.ok
     manifest=ev.json();assert next(r for r in manifest['opsblaze']['measurements'] if r['metric']=='Incumbent top-1')['commit'] is None
     assert manifest['repolens']['public_illustration']['prior_qualification_run'].endswith('/51680318679')
-    expect(page.locator('#source-map tbody tr')).to_have_count(5);page.locator('#search').fill('localization');expect(page.locator('#search-results li:visible')).to_have_count(2)
+    # Every rendered row must preserve its exact manifest statement and source identity.
+    for claim in manifest['claim_register']:
+     row=page.locator('#claim-register .competency-row').filter(has=page.locator('#claim-'+claim['id']))
+     expect(row.locator('dt')).to_have_text(claim['claim'])
+     expect(row.locator('.evidence-label')).to_have_text(claim['kind'])
+     expect(row.locator('.claim-scope')).to_have_text(claim['scope'])
+     expect(row.locator('.claim-limit')).to_have_text(claim['limit'])
+     assert row.locator('.register-links a').evaluate_all('(links)=>links.map(a=>({url:a.getAttribute("href"),label:a.textContent}))')==claim['sources']
+    expect(page.locator('#source-map tbody tr')).to_have_count(5)
+    for i,source in enumerate(manifest['opsblaze']['architecture_sources'],1):
+     row=page.locator('#source-map tbody tr').nth(i-1)
+     expect(row.locator('th a')).to_have_attribute('href','/Portfolio/opsblaze/#component-'+str(i))
+     expect(row.locator('td a')).to_have_attribute('href',source)
+    page.locator('#search').fill('localization');expect(page.locator('#search-results li:visible')).to_have_count(2)
     page.locator('#search').fill('not-a-real-term');expect(page.locator('#search-status')).to_contain_text('0 results. Try fewer')
     page.locator('#search').fill('SELECTION    tool');expect(page.locator('#search-results li:visible')).to_have_count(1);expect(page.locator('#search-status')).to_have_text('1 result')
     page.locator('#search-results li:visible a').click();assert page.url.endswith('profile/#competencies');expect(page.locator('.competency-row')).to_have_count(6)
@@ -221,6 +253,13 @@ with tempfile.TemporaryDirectory() as tmp:
      expect(page.locator('#search-results li:visible a')).to_have_attribute('href','/Portfolio/profile/#competencies')
     page.locator('#search-results li:visible a').click();assert page.url.endswith('profile/#competencies')
     expect(page.locator('#competencies .competency-row').last).to_contain_text('Not demonstrated')
+    for i,capability in enumerate(manifest['competencies']):
+     row=page.locator('#competencies .competency-row').nth(i)
+     expect(row.locator('dt')).to_have_text(capability['capability'])
+     expect(row.locator('.evidence-label')).to_have_text(capability['verification'])
+     expect(row.locator('.competency-description')).to_have_text(capability['scope'])
+     assert row.locator('.register-links a').evaluate_all('(links)=>links.map(a=>({url:a.getAttribute("href"),label:a.textContent}))')==capability['sources']
+
     assert page.locator('#transferable-patterns').bounding_box()['y'] < page.locator('#agentic-gaps').bounding_box()['y']
     page.locator('a[href="#agentic-gaps"]').click();assert page.url.endswith('#agentic-gaps')
     expect(page.locator('#agentic-gaps')).to_be_visible()
@@ -277,26 +316,61 @@ with tempfile.TemporaryDirectory() as tmp:
       note_links+=1
     assert note_links==8
     # Native return to the section index with keyboard and pointer on long mobile cases.
+    def return_to_contents(native_page,route,fragment,destination='#case-sections'):
+     native_page.goto(url+route+'#'+fragment)
+     expect(native_page.locator('#'+fragment+' h2').first).to_be_visible()
+     assert native_page.locator('#'+fragment+' h2').first.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}')
+     target=native_page.locator(destination);back=native_page.locator('#'+fragment+' a[href="'+destination+'"]:visible').first
+     # Bounded native Tab traversal. Never force focus or scroll the return link.
+     for attempt in range(180):
+      if back.evaluate('(e)=>document.activeElement===e'):break
+      native_page.keyboard.press('Tab')
+     expect(back).to_be_focused()
+     assert back.evaluate('(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.bottom>0&&r.top<innerHeight&&s.outlineStyle!=="none"&&parseFloat(s.outlineWidth)>0}')
+     native_page.keyboard.press('Enter');expect(native_page).to_have_url(url+route+destination)
+     expect(target).to_be_focused()
+     assert target.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
+     native_page.keyboard.press('Tab');expect(target.locator('a').first).to_be_focused()
+     native_page.goto(url+route+'#'+fragment);back.click()
+     expect(native_page).to_have_url(url+route+destination)
+     assert target.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
     section_returns=0
     for width in (320,390):
      page.set_viewport_size({'width':width,'height':844})
      for route in ('repolens/','opsblaze/'):
-      page.goto(url+route+'#limitations')
-      target=page.locator('#case-sections');back=page.locator('#limitations a[href="#case-sections"]')
-      back.focus();page.keyboard.press('Enter')
-      assert page.url.endswith('#case-sections')
-      expect(target).to_be_focused()
-      assert target.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
-      page.keyboard.press('Tab');expect(target.locator('a').first).to_be_focused()
-      page.goto(url+route+'#limitations');back.click()
-      assert page.url.endswith('#case-sections')
-      assert target.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
-      section_returns+=1
-    assert section_returns==4
+      for fragment in ('demo','evaluation' if route=='repolens/' else 'benchmark-insights','limitations'):
+       return_to_contents(page,route,fragment);section_returns+=1
+    assert section_returns==12
+    review_returns=0
+    for width in (320,390):
+     page.set_viewport_size({'width':width,'height':844})
+     for route,fragment,destination in [('evidence/','claim-register','#evidence-contents'),('evidence/','source-map','#evidence-contents'),('profile/','competencies','#profile-contents')]:
+      return_to_contents(page,route,fragment,destination);review_returns+=1
+    assert review_returns==6
+    evidence_map_links=0
+    for i,source in enumerate(manifest['opsblaze']['architecture_sources'],1):
+     page.goto(url+'evidence/#source-map')
+     page.locator('#source-map tbody tr').nth(i-1).locator('th a').click()
+     expect(page).to_have_url(url+'opsblaze/#component-'+str(i))
+     node=page.locator('#component-panel-'+str(i));summary=node.locator('summary#component-'+str(i))
+     # The evidence-map fragment targets the native summary itself.
+     # A keyboard user should arrive at the intended disclosure, not skip it.
+     expect(summary).to_be_focused()
+     assert summary.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}')
+     if node.get_attribute('open') is None:page.keyboard.press('Enter')
+     expect(node).to_have_attribute('open','')
+     expect(node.locator('dt').first).to_have_text('Input')
+     expect(node.locator('dt').last).to_have_text('Output')
+     expect(node.locator('a[href="'+source+'"]')).to_be_visible()
+     evidence_map_links+=1
+    assert evidence_map_links==5
     # V3 meaningful signature interactions: native atlas, actual toy state, controlled timer.
     page.set_viewport_size({'width':390,'height':844});page.goto(url)
     expect(page.locator('.atlas-figure-program')).to_be_visible();expect(page.locator('.atlas-figure-runtime')).not_to_be_visible()
     page.locator('label[for="atlas-runtime"]').click();expect(page.locator('.atlas-figure-runtime')).to_be_visible();expect(page.locator('.atlas-figure-program')).not_to_be_visible()
+    atlas_svg=page.locator('.atlas-figure-runtime svg')
+    assert atlas_svg.evaluate("(e)=>{let r=e.getBoundingClientRect();return Math.abs(r.height-r.width*460/680)<1}"),(name,'atlas geometry')
+    expect(atlas_svg).to_have_attribute('aria-labelledby','atlas-runtime-title atlas-runtime-desc')
     expect(page.locator('.atlas-figure-runtime a')).to_have_attribute('href','/Portfolio/opsblaze/#demo')
     page.locator('#atlas-runtime').focus();page.keyboard.press('ArrowLeft');expect(page.locator('.atlas-figure-program')).to_be_visible()
     assert page.locator('.atlas-figure-program').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
@@ -309,8 +383,10 @@ with tempfile.TemporaryDirectory() as tmp:
     expect(page.locator('#repo-stage-title')).to_have_text('Establish expected behavior')
     expect(page.locator('#repo-stage-description')).to_contain_text('Contract withheld')
     page.goto(url+'opsblaze/#demo');expect(page.locator('#ops-player')).to_be_visible();expect(page.locator('#ops-play')).to_have_text('Play')
-    page.locator('#ops-next').click();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency · connection error')
-    page.locator('#toy-missing').check();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency observation withheld')
+    # Re-rendering a paused, unchanged state on pageshow must not replace accessible text or attributes.
+    assert page.evaluate('''async()=>{let count=0;const o=new MutationObserver(rs=>count+=rs.length);o.observe(document.querySelector('#ops-player'),{subtree:true,childList:true,attributes:true});window.dispatchEvent(new Event('pageshow'));await new Promise(r=>setTimeout(r,100));o.disconnect();return count}''')==0
+    page.locator('#ops-next').click();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency · connection error');expect(page.locator('#ops-player-status')).to_contain_text('Dependency · connection error')
+    page.locator('#toy-missing').check();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency observation withheld');expect(page.locator('#ops-player-status')).to_contain_text('Dependency observation withheld')
     page.locator('[data-ops-stage="3"]').click();expect(page.locator('#ops-stage-text')).to_contain_text('origin unresolved')
     page.locator('#ops-reset').click();expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 01 / 04')
     page.locator('#ops-play').click();expect(page.locator('#ops-play')).to_have_text('Pause')
@@ -318,7 +394,7 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#ops-play').click();expect(page.locator('#ops-play')).to_have_text('Play')
     paused=page.locator('#ops-stage-counter').inner_text();page.wait_for_timeout(2200);expect(page.locator('#ops-stage-counter')).to_have_text(paused)
     page.locator('#ops-reset').focus();page.keyboard.press('Enter');expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 01 / 04')
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'transferable_before_gap':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'case_section_returns_verified':section_returns,'v3_atlas_modes':2,'v3_repo_studio_verified':True,'v3_ops_playback_verified':True,'premium_responsive_art_verified':True,'integrated_workbenches_verified':True,'result':'pass'})
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'transferable_before_gap':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'case_section_returns_verified':section_returns,'review_returns_verified':review_returns,'evidence_map_links_verified':evidence_map_links,'manifest_claim_rows_verified':len(manifest['claim_register']),'manifest_competency_rows_verified':len(manifest['competencies']),'v3_atlas_modes':2,'v3_repo_studio_verified':True,'v3_ops_playback_verified':True,'premium_responsive_art_verified':True,'integrated_workbenches_verified':True,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
@@ -358,27 +434,41 @@ with tempfile.TemporaryDirectory() as tmp:
      expect(np.locator('#search-results a[href="/Portfolio/'+path+'"]')).to_be_visible()
     assert 'all topic links' in np.locator('#topic-search noscript').text_content()
     np.locator('#search-results a[href="/Portfolio/opsblaze/#reproducibility"]').click();assert np.url.endswith('opsblaze/#reproducibility')
+    nojs_component_links=0
+    for i,source in enumerate(manifest['opsblaze']['architecture_sources'],1):
+     np.goto(url+'evidence/#source-map');np.locator('#source-map tbody tr').nth(i-1).locator('th a').click()
+     expect(np).to_have_url(url+'opsblaze/#component-'+str(i))
+     summary=np.locator('summary#component-'+str(i));node=np.locator('#component-panel-'+str(i))
+     expect(summary).to_be_focused()
+     if node.get_attribute('open') is None:np.keyboard.press('Enter')
+     expect(node).to_have_attribute('open','');expect(node.locator('a[href="'+source+'"]')).to_be_visible()
+     nojs_component_links+=1
+    assert nojs_component_links==5
+    next(row for row in results if row.get('browser')==name and 'interactions' in row)['evidence_map_links_nojs_verified']=nojs_component_links
     np.goto(url+'profile/#competencies');expect(np.locator('#competencies .competency-row').last).to_contain_text('Not demonstrated')
     expect(np.get_by_role('heading',name='Evidence still needed (learning goals, not completed work)')).to_be_visible()
     expect(np.locator('#competencies a[href="/Portfolio/repolens/#proposal-vs-proof"]')).to_be_visible()
     np.set_viewport_size({'width':320,'height':844});np.goto(url+'writing/#note-4')
     np.locator('#note-4 .note-evidence a[href="/Portfolio/opsblaze/#workflow-controls"]').click()
     assert np.url.endswith('opsblaze/#workflow-controls');expect(np.locator('#workflow-controls')).to_be_visible()
+    np.goto(url+'opsblaze/#demo');expect(np.locator('#demo a[href="#case-sections"]:visible')).to_have_count(1);expect(np.locator('#demo noscript a[href="#case-sections"]')).to_be_visible();expect(np.locator('#demo .case-return-end')).not_to_be_visible()
     nojs_section_returns=0
     for width in (320,390):
      np.set_viewport_size({'width':width,'height':844})
      for route in ('repolens/','opsblaze/'):
-      np.goto(url+route+'#limitations');native_return=np.locator('#limitations a[href="#case-sections"]')
-      native_return.focus();np.keyboard.press('Enter');assert np.url.endswith('#case-sections')
-      expect(np.locator('#case-sections')).to_be_focused()
-      assert np.locator('#case-sections').evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
-      np.keyboard.press('Tab');expect(np.locator('#case-sections a').first).to_be_focused()
-      assert np.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-      np.goto(url+route+'#limitations');native_return.click();assert np.url.endswith('#case-sections')
-      assert np.locator('#case-sections').evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
-      nojs_section_returns+=1
-    assert nojs_section_returns==4
+      for fragment in ('demo','evaluation' if route=='repolens/' else 'benchmark-insights','limitations'):
+       return_to_contents(np,route,fragment)
+       assert np.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+       nojs_section_returns+=1
+    assert nojs_section_returns==12
+    nojs_review_returns=0
+    for width in (320,390):
+     np.set_viewport_size({'width':width,'height':844})
+     for route,fragment,destination in [('evidence/','claim-register','#evidence-contents'),('evidence/','source-map','#evidence-contents'),('profile/','competencies','#profile-contents')]:
+      return_to_contents(np,route,fragment,destination);nojs_review_returns+=1
+    assert nojs_review_returns==6
     next(row for row in results if row.get('browser')==name and 'interactions' in row)['case_section_returns_nojs_verified']=nojs_section_returns
+    next(row for row in results if row.get('browser')==name and 'interactions' in row)['review_returns_nojs_verified']=nojs_review_returns
     np.goto(url);expect(np.locator('.atlas-figure-program')).to_be_visible();np.locator('label[for="atlas-runtime"]').click();expect(np.locator('.atlas-figure-runtime')).to_be_visible()
     np.goto(url+'repolens/#demo');expect(np.locator('#repo-studio')).not_to_be_visible();expect(np.locator('#toy-reference')).to_be_visible()
     np.goto(url+'opsblaze/#demo');expect(np.locator('#ops-player')).not_to_be_visible();expect(np.locator('#toy-observation')).to_be_visible()

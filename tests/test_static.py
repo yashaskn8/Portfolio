@@ -118,6 +118,8 @@ class Qualification(unittest.TestCase):
   self.assertIn('does not execute the displayed Python snippet or the RepoLens engine',page)
   self.assertIn('The reference means are 2.5, 3, -2.5 and 0 respectively.',page)
   self.assertIn('id="toy-operator-code"',page)
+  wrappers=[attrs for tag,attrs in self.pages[DIST/'repolens/index.html'].elements if tag=='div' and 'demo-controls' in attrs.get('class','').split()]
+  self.assertEqual(len(wrappers),1);self.assertIn('hidden',wrappers[0]);self.assertIn('js-only',wrappers[0]['class'].split())
  def test_hour3_benchmark_receipt_and_scope(self):
   p=(DIST/'opsblaze/index.html').read_text()
   self.assertIn('34/43 first-rank misses',p)
@@ -170,6 +172,24 @@ class Qualification(unittest.TestCase):
   self.assertIn('Not independently established',rows[-1]['kind'])
   self.assertIn('/Portfolio/evidence/#claim-register',(DIST/'repolens/index.html').read_text())
   self.assertNotIn('/Portfolio/blob/main/scripts/recount_published_ranks.py',(DIST/'opsblaze/index.html').read_text())
+ def test_review_page_contents_and_evidence_labels(self):
+  for route,navid,sections,returns in [('evidence','evidence-contents',('provenance','claim-register','topic-search','source-map'),2),('profile','profile-contents',('contact','review-path','competencies','availability'),1)]:
+   html=(DIST/route/'index.html').read_text();page=self.pages[DIST/route/'index.html']
+   nav=[a for tag,a in page.elements if tag=='nav' and a.get('id')==navid];self.assertEqual(len(nav),1);self.assertEqual(nav[0].get('tabindex'),'-1')
+   content=html.split(f'id="{navid}"',1)[1].split('</nav>',1)[0]
+   for target in sections:self.assertIn(f'href="#{target}"',content)
+   self.assertEqual(len([1 for tag,href in page.links if tag=='a' and href=='#'+navid]),returns)
+  e=(DIST/'evidence/index.html').read_text();self.assertEqual(e.count('class="claim-scope"'),5);self.assertEqual(e.count('class="claim-limit"'),5)
+  self.assertIn('Evidence scope',e);self.assertIn('Verification boundary',e)
+  profile=(DIST/'profile/index.html').read_text();self.assertEqual(profile.count('class="competency-description"'),6)
+  self.assertIn('class="review-path-grid"',profile)
+ def test_architecture_fragment_targets_native_summary(self):
+  for route,total in [('repolens',4),('opsblaze',5)]:
+   page=self.pages[DIST/route/'index.html']
+   for i in range(1,total+1):
+    self.assertEqual([a for tag,a in page.elements if a.get('id')==f'component-{i}'],[{'id':f'component-{i}'}])
+    self.assertTrue(any(tag=='summary' and a.get('id')==f'component-{i}' for tag,a in page.elements))
+    self.assertTrue(any(tag=='details' and a.get('id')==f'component-panel-{i}' for tag,a in page.elements))
  def test_hour7_distinct_commit_roles(self):
   m=json.loads((DIST/'evidence.json').read_text());op=m['opsblaze'];rows=op['measurements']
   incumbent=next(r for r in rows if r['metric']=='Incumbent top-1')
@@ -189,13 +209,13 @@ class Qualification(unittest.TestCase):
   self.assertLess(page.index('id="claim-register"'),page.index('id="topic-search"'))
   self.assertIn('View machine-readable evidence (JSON)',page)
  def test_hour8_exact_output_inventory(self):
-  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','home.css','writing.css','repolens.css','repolens.js','opsblaze.css','opsblaze.js','hero-sculpture-480.webp','hero-sculpture-960.webp','hero-sculpture-1280.webp','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
+  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','policy.css','editorial.css','project-base.css','home.css','writing.css','repolens.css','repolens.js','opsblaze.css','opsblaze.js','hero-sculpture-480.webp','hero-sculpture-960.webp','hero-sculpture-1280.webp','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
   self.assertEqual({f.relative_to(DIST).as_posix() for f in DIST.rglob('*') if f.is_file()},expected)
   self.assertEqual((DIST/'.nojekyll').read_bytes(),b'')
  def test_hour8_unexpected_artifacts_rejected(self):
   import tempfile,shutil
   with tempfile.TemporaryDirectory() as tmp:
-   root=Path(tmp); shutil.copyfile(ROOT/'build.py',root/'build.py');shutil.copytree(ROOT/'public',root/'public')
+   root=Path(tmp); shutil.copyfile(ROOT/'build.py',root/'build.py');shutil.copytree(ROOT/'public',root/'public');(root/'scripts').mkdir();shutil.copyfile(ROOT/'scripts/generate_policy_css.py',root/'scripts/generate_policy_css.py')
    args=[sys.executable,str(root/'build.py')]
    self.assertEqual(subprocess.run(args,capture_output=True).returncode,0)
    for relative in ('public/unreviewed.txt','dist/stale.txt','dist/repolens/stale.txt'):
@@ -330,17 +350,75 @@ class Qualification(unittest.TestCase):
    self.assertEqual(len(nav),1);self.assertEqual(nav[0].get('tabindex'),'-1')
    html=(DIST/route/'index.html').read_text().split('id="limitations"',1)[1].split('</section>',1)[0]
    self.assertIn('href="#case-sections">Back to case study sections ↑</a>',html)
-   self.assertEqual(len([1 for tag,href in p.links if tag=='a' and href=='#case-sections']),1)
+   self.assertEqual(len([1 for tag,href in p.links if tag=='a' and href=='#case-sections']),4 if route=='opsblaze' else 3)
+   text=(DIST/route/'index.html').read_text()
+   for section_id in ('demo','evaluation' if route=='repolens' else 'benchmark-insights'):
+    target=text.split(f'id="{section_id}"',1)[1].split('<section class="section"',1)[0]
+    self.assertIn('href="#case-sections">Case study contents ↑</a>',target)
+  repo=(DIST/'repolens/index.html').read_text();ops=(DIST/'opsblaze/index.html').read_text()
+  self.assertIn('class="repo-method"',repo);self.assertIn('class="repo-eval-rail"',repo)
+  self.assertIn('repo-eval-number">16</p>',repo)
+  self.assertIn('Educational interaction, not engine accuracy.',repo)
+  self.assertIn('class="flow-note decision-map"',ops)
+  for state in ('VERIFIED','NEEDS_REVIEW','CANCELLED'):self.assertIn(f'<strong>{state}</strong>',ops)
  def test_v3_native_visual_experiences(self):
   home=(DIST/'index.html').read_text();repo=(DIST/'repolens/index.html').read_text();ops=(DIST/'opsblaze/index.html').read_text()
   self.assertIn('CONCEPTUAL SYSTEM MAP',home);self.assertIn('ILLUSTRATION · NOT LIVE',home)
   self.assertEqual(home.count('name="atlas-mode"'),2)
-  self.assertEqual(repo.count('name="repo-stage"'),4);self.assertIn('id="repo-studio"',repo)
+  self.assertEqual(sum(1 for tag,attrs in self.pages[DIST/'repolens/index.html'].elements if tag=='input' and attrs.get('name')=='repo-stage'),4);self.assertIn('id="repo-studio"',repo)
   self.assertEqual(ops.count('data-ops-stage='),4)
   for k in ('ops-play','ops-prev','ops-next','ops-reset'):self.assertIn(f'id="{k}"',ops)
   for route in ('writing','profile','evidence'):
    html=(DIST/route/'index.html').read_text()
    self.assertNotIn('/Portfolio/opsblaze.js',html);self.assertNotIn('/Portfolio/repolens.js',html);self.assertNotIn('/Portfolio/home.css',html)
+ def test_policy_styles_are_scoped_and_smaller(self):
+  groups={'policy.css':('privacy/index.html','accessibility/index.html','404.html'),'editorial.css':('profile/index.html','evidence/index.html','writing/index.html'),'project-base.css':('repolens/index.html','opsblaze/index.html')}
+  for css,routes in groups.items():
+   self.assertLess((DIST/css).stat().st_size,(DIST/'style.css').stat().st_size)
+   for route in routes:
+    html=(DIST/route).read_text();self.assertIn(f'href="/Portfolio/{css}"',html);self.assertNotIn('href="/Portfolio/style.css"',html)
+  home=(DIST/'index.html').read_text();self.assertIn('href="/Portfolio/style.css"',home)
+  for css in groups:self.assertNotIn('/Portfolio/'+css,home)
+ def test_css_pruning_preserves_uncertain_and_browser_specific_rules(self):
+  import runpy
+  module=runpy.run_path(str(ROOT/'scripts/generate_policy_css.py'));inv=module['Inventory']()
+  inv.feed('<div class="hero fooé dynamic" id="alphaβ"></div>');inv.close()
+  inv.classes.add('is-ready')
+  authored='/* retain */.missing{color:red}.missing,.hero{color:blue}.fooé{color:red}#alphaβ{color:blue}:is(.missing,.hero){color:red}.hero:not(.missing){margin:0}.hero:has(.dynamic){padding:0}[data-x="a,b"] .missing{color:blue}.missing\\:special{color:red}.is-ready{display:block}.hero::-webkit-details-marker{display:none}@media(max-width:500px){.missing{color:red}.hero{color:blue}}@supports(display:grid){.missing{display:grid}.hero{display:grid}}@keyframes unparsed{from{opacity:0}to{opacity:1}}'
+  result,count=module['prune_css'](authored,inv)
+  self.assertEqual(count,3);self.assertNotIn('.missing{color:red}',result)
+  for fragment in ('.missing,.hero{color:blue}','.fooé{color:red}','#alphaβ{color:blue}',':is(.missing,.hero){color:red}','.hero:not(.missing){margin:0}','.hero:has(.dynamic){padding:0}','[data-x="a,b"] .missing{color:blue}','.missing\\:special{color:red}','.is-ready{display:block}','.hero::-webkit-details-marker{display:none}','@media(max-width:500px){.hero{color:blue}}','@supports(display:grid){.hero{display:grid}}','@keyframes unparsed{from{opacity:0}to{opacity:1}}'):
+   self.assertIn(fragment,result)
+  with self.assertRaises(ValueError):module['prune_css']('.missing{color:red',inv)
+ def test_css_unknown_runtime_markup_mutation_fails_closed(self):
+  import runpy,tempfile
+  module=runpy.run_path(str(ROOT/'scripts/generate_policy_css.py'))
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);public=root/'public';public.mkdir();dist=root/'dist';dist.mkdir()
+   for name in module['RUNTIME_FILES']:(public/name).write_text('')
+   (public/'repolens.js').write_text("node.classList.add('is-ready');")
+   self.assertTrue(module['runtime_inventory_is_known'](public))
+   (public/'app.js').write_text("node.classList.add('future-class');")
+   self.assertFalse(module['runtime_inventory_is_known'](public))
+   authored='.not-in-markup{color:red}.present{color:blue}'
+   (public/'style.css').write_text(authored)
+   for routes in module['GROUPS'].values():
+    for route in routes:
+     (dist/route).parent.mkdir(exist_ok=True,parents=True);(dist/route).write_text('<div class="present"></div>')
+   report=module['generate'](root,dist)
+   self.assertTrue(all(row['removed_rules']==0 for row in report.values()))
+   for css in report:self.assertTrue((dist/css).read_text().endswith(authored))
+ def test_home_early_theme_only(self):
+  home=(DIST/'index.html').read_text();app=(ROOT/'public'/'app.js').read_text()
+  prefix,separator,_=app.partition('const filter=')
+  self.assertTrue(separator);self.assertIn('</header><script>(function(){'+prefix+'})();</script><main',home)
+  self.assertNotIn('src="/Portfolio/app.js"',home)
+  for route in ('repolens','opsblaze','evidence','profile','writing','privacy','accessibility'):
+   html=(DIST/route/'index.html').read_text();self.assertEqual('src="/Portfolio/app.js"' in html,route=='opsblaze');self.assertIn('</header><script>(function(){'+prefix+'})();</script><main',html)
+  feature=(DIST/'app.js').read_text();self.assertNotIn("document.getElementById('theme')",feature);self.assertTrue(feature.endswith(app.partition('const filter=')[1]+app.partition('const filter=')[2]))
+  for route,target in [('repolens','id="demo"'),('evidence','id="topic-search"')]:
+   html=(DIST/route/'index.html').read_text();self.assertGreater(html.index('<script>(function(){'+feature+'})();</script>'),html.index(target))
+  self.assertIn('<script>(function(){'+(ROOT/'public/repolens.js').read_text()+'})();</script>',(DIST/'repolens/index.html').read_text())
  def test_premium_hero_art_and_composition(self):
   html=(DIST/'index.html').read_text()
   self.assertIn('Original conceptual artwork · AI-generated',html)
@@ -362,8 +440,8 @@ class Qualification(unittest.TestCase):
    if p!=DIST/'writing/index.html':self.assertNotIn('/Portfolio/writing.css',p.read_text())
  def test_nojs_native_disclosure_full_render(self):
   p=(DIST/'repolens/index.html').read_text()
-  self.assertIn('<noscript><style>main>.section{content-visibility:visible}</style></noscript>',p)
-  self.assertNotIn('<noscript><style>main>.section{content-visibility:visible}</style></noscript>',(DIST/'index.html').read_text())
+  self.assertIn('<noscript><style>main>.section{content-visibility:visible!important}</style></noscript>',p)
+  self.assertNotIn('<noscript><style>main>.section{content-visibility:visible!important}</style></noscript>',(DIST/'index.html').read_text())
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

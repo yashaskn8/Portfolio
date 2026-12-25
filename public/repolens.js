@@ -19,6 +19,7 @@ if(studio){
   if(get('repo-stage-description').textContent!==body)get('repo-stage-description').textContent=body;
  };
  stages.forEach(el=>el.addEventListener('change',sync));document.addEventListener('repo-example-updated',sync);
- window.addEventListener('pageshow',()=>setTimeout(sync,0));sync();studio.hidden=false;studio.parentElement.classList.add('is-ready');
+ // app.js refreshes the toy state on history traversal and emits repo-example-updated.
+ sync();studio.hidden=false;studio.parentElement.classList.add('is-ready');
 }
 }

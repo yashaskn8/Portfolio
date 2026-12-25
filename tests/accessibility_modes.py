@@ -12,14 +12,17 @@ FONTS='html{font-size:200%!important}'
 rows=[]; errors=[]
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
+ def end_headers(self):
+  self.send_header("Cache-Control","no-store");super().end_headers()
 with tempfile.TemporaryDirectory() as tmp:
  Path(tmp,'Portfolio').symlink_to(ROOT/'dist',target_is_directory=True)
  server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=tmp));threading.Thread(target=server.serve_forever,daemon=True).start()
  url=f'http://127.0.0.1:{server.server_port}/Portfolio/'
  with sync_playwright() as p:
   for name in os.environ.get('BROWSERS','chromium,firefox,webkit').split(','):
-   kwargs={}
-   if name=='chromium' and os.environ.get('CHROMIUM_EXECUTABLE'):kwargs={'executable_path':os.environ['CHROMIUM_EXECUTABLE'],'args':['--no-sandbox','--disable-dev-shm-usage']}
+   override=os.environ.get(name.upper()+'_EXECUTABLE')
+   kwargs={'executable_path':override} if override else {}
+   if name=='chromium' and override:kwargs={'executable_path':os.environ['CHROMIUM_EXECUTABLE'],'args':['--no-sandbox','--disable-dev-shm-usage']}
    with getattr(p,name).launch(**kwargs) as b:
     page=b.new_page(reduced_motion='reduce')
     for width,height in VIEWPORTS:
@@ -44,6 +47,9 @@ with tempfile.TemporaryDirectory() as tmp:
       return page.evaluate("""()=>{let e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e),m=window.__focusProbe;if(!m.ids.has(e))m.ids.set(e,++m.next);return{key:m.ids.get(e),tag:e.tagName,id:e.id||'',href:e.getAttribute('href'),rect:[r.left,r.top,r.right,r.bottom],last:e===document.querySelector('footer a:last-of-type'),skip:e.classList.contains('skip'),copy:e.hasAttribute('data-copy'),visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth,focus:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}}""")
      for i in range(180):
       page.keyboard.press('Tab')
+      if route=='repolens/' and page.evaluate("document.activeElement!==document.body"):
+       stable=page.evaluate("()=>!CSS.supports('content-visibility','auto')||[...document.querySelectorAll('main>.section')].every(e=>getComputedStyle(e).contentVisibility==='visible')")
+       if not stable:errors.append({'browser':name,'route':route,'mode':'keyboard','reason':'keyboard focus did not stabilize sections'})
       x=focus_state()
       if x['tag']=='BODY':break
       # Native focus scrolling can settle asynchronously across browser engines.

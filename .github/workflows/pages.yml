@@ -46,12 +46,15 @@ jobs:
           trap 'kill $SERVER' EXIT
           sleep 2
           export CHROME_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
-          for route in home repolens opsblaze evidence profile writing; do
+          status=0
+          for route in home repolens opsblaze evidence profile writing privacy accessibility 404; do
             path="$route/"
             [ "$route" = home ] && path="" || true
-            qa/node_modules/.bin/lighthouse "http://127.0.0.1:8000/Portfolio/$path" --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-$route.json" --quiet
-            python scripts/check_lighthouse.py "lighthouse-$route.json"
+            [ "$route" = 404 ] && path="404.html" || true
+            qa/node_modules/.bin/lighthouse "http://127.0.0.1:8000/Portfolio/$path" --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-$route.json" --quiet || status=1
+            python scripts/check_lighthouse.py "lighthouse-$route.json" || status=1
           done
+          exit "$status"
       - name: Require main branch
         run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
