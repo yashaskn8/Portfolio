@@ -23,6 +23,8 @@ jobs:
           python build.py
           python tests/test_static.py
           node --check dist/app.js
+          node --check dist/repolens.js
+          node --check dist/opsblaze.js
           mkdir -p qualification
           python scripts/check_asset_budget.py > qualification/asset-budget.json
       - name: Install pinned QA tools

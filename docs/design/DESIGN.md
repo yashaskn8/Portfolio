@@ -1,0 +1,13 @@
+# Computational Engineering Studio — V3
+The design deliberately replaces the previous documentation-style Field Notes identity with a studio focused on two technical domains. A prominent adaptive SVG Engineering Atlas responds to native radio selection. It is a conceptual explanation, not live telemetry or a model. On desktop the visual shares the first viewport with a concise identity; on mobile the project links remain accessible before the atlas. The two project showcases present an actual fixed arithmetic illustration and scoped published ranking/controlled CI separately.
+
+The RepoLens reasoning studio displays stages from the existing fixed demonstration state. OpsBlaze has explicit stage navigation and user-initiated synthetic playback with pause, reset, evidence withholding and page/visibility cleanup. Both preserve original no-JavaScript examples. Case-study hero previews and native section navigation connect the experiences to source-backed evidence. Profile content leads with transferable project patterns; detailed contribution and evaluation boundaries are preserved.
+
+Three rendered design studies were reviewed (cinematic research lab, infrastructure editorial platform, computational studio). The third was selected for meaningful technical interaction and visual identity; no claim of design award or recruiter outcome. Technical notes retain their original prose, with contextual evidence links. No credentials or résumé are displayed as earned/authorized without evidence.
+
+## Integration and performance
+Native static HTML/CSS/SVG/JavaScript was selected after examining official component guidance: the small finite interactive models do not warrant React, WebGL, a smooth-scrolling controller or multiple animation engines. Shared theme styling and the original HTML generator remain; home, RepoLens and OpsBlaze load only their respective additional assets. The original 56 KiB cap remains on other routes; an explicit 64 KiB cap bounds the enhanced routes. The resource check parses actual referenced local assets, rejects unexpected sets, and separately measures each route.
+The public evidence manifest is unchanged. Benchmark labels preserve denominators, candidate versus incumbent scope and the distinction between integration qualification and ranking.
+
+## Qualification
+Run the documented static, browser and axe checks, native keyboard/JS-disabled checks, and six production Lighthouse audits before publishing. Keep actual baseline/candidate screenshots and interaction recording evidence separately from design studies. The V3 visual rubric remains separate from the prior evidence rubric. No claim of full WCAG, field performance or independently reproduced project engine accuracy.

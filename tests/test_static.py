@@ -4,10 +4,11 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 ROOT=Path(__file__).resolve().parents[1]; DIST=ROOT/'dist'
 class Parser(HTMLParser):
- def __init__(self):super().__init__();self.ids=set();self.links=[];self.errors=[];self.titles=0;self.h1=0;self.labels=[];self.elements=[];self.meta=[]
+ def __init__(self):super().__init__();self.ids=set();self.links=[];self.errors=[];self.titles=0;self.h1=0;self.labels=[];self.elements=[];self.meta=[];self.in_head=False
  def handle_starttag(self,tag,attrs):
   a=dict(attrs);self.elements.append((tag,a))
-  self.titles+=tag=='title';self.h1+=tag=='h1'
+  if tag=='head':self.in_head=True
+  self.titles+=tag=='title' and self.in_head;self.h1+=tag=='h1'
   if 'id' in a:
    if a['id'] in self.ids:self.errors.append('duplicate id '+a['id'])
    self.ids.add(a['id'])
@@ -15,6 +16,8 @@ class Parser(HTMLParser):
   if tag=='meta':self.meta.append(a)
   for k in ('href','src'):
    if k in a:self.links.append((tag,a[k]))
+ def handle_endtag(self,tag):
+  if tag=='head':self.in_head=False
 class Qualification(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
@@ -151,7 +154,7 @@ class Qualification(unittest.TestCase):
   import runpy
   budget=runpy.run_path(str(ROOT/'scripts/check_asset_budget.py'))
   sizes=budget['measure']();self.assertEqual(len(sizes),9)
-  self.assertTrue(all(0<n<=budget['LIMIT'] for n in sizes.values()))
+  self.assertTrue(all(0<n<=budget['LIMITS'][r] for r,n in sizes.items()))
  def test_hour7_claim_provenance(self):
   manifest=json.loads((DIST/'evidence.json').read_text())
   rows=manifest['claim_register'];self.assertEqual([r['id'] for r in rows],['public-ui','reported-ranking','controlled-ci','architecture','individual-attribution'])
@@ -186,7 +189,7 @@ class Qualification(unittest.TestCase):
   self.assertLess(page.index('id="claim-register"'),page.index('id="topic-search"'))
   self.assertIn('View machine-readable evidence (JSON)',page)
  def test_hour8_exact_output_inventory(self):
-  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
+  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','home.css','repolens.css','repolens.js','opsblaze.css','opsblaze.js','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
   self.assertEqual({f.relative_to(DIST).as_posix() for f in DIST.rglob('*') if f.is_file()},expected)
   self.assertEqual((DIST/'.nojekyll').read_bytes(),b'')
  def test_hour8_unexpected_artifacts_rejected(self):
@@ -229,8 +232,8 @@ class Qualification(unittest.TestCase):
   self.assertIn('published candidate ranked the labeled component first in 9/43 cases (34 misses)',(DIST/'opsblaze/index.html').read_text())
  def test_hour10_agentic_gap_and_transfer(self):
   profile=(DIST/'profile/index.html').read_text()
-  self.assertLess(profile.index('id="agentic-gaps"'),profile.index('id="transferable-patterns"'))
-  self.assertLess(profile.index('Not demonstrated'),profile.index('Structured interfaces'))
+  self.assertLess(profile.index('id="transferable-patterns"'),profile.index('id="agentic-gaps"'))
+  self.assertLess(profile.index('Structured interfaces'),profile.index('Not demonstrated'))
   self.assertIn('Evidence still needed (learning goals, not completed work)',profile)
   self.assertIn('neither framework is claimed as an implemented dependency',profile)
   self.assertIn('/Portfolio/repolens/#proposal-vs-proof',profile)
@@ -328,6 +331,16 @@ class Qualification(unittest.TestCase):
    html=(DIST/route/'index.html').read_text().split('id="limitations"',1)[1].split('</section>',1)[0]
    self.assertIn('href="#case-sections">Back to case study sections ↑</a>',html)
    self.assertEqual(len([1 for tag,href in p.links if tag=='a' and href=='#case-sections']),1)
+ def test_v3_native_visual_experiences(self):
+  home=(DIST/'index.html').read_text();repo=(DIST/'repolens/index.html').read_text();ops=(DIST/'opsblaze/index.html').read_text()
+  self.assertIn('CONCEPTUAL SYSTEM MAP',home);self.assertIn('ILLUSTRATION · NOT LIVE',home)
+  self.assertEqual(home.count('name="atlas-mode"'),2)
+  self.assertEqual(repo.count('name="repo-stage"'),4);self.assertIn('id="repo-studio"',repo)
+  self.assertEqual(ops.count('data-ops-stage='),4)
+  for k in ('ops-play','ops-prev','ops-next','ops-reset'):self.assertIn(f'id="{k}"',ops)
+  for route in ('writing','profile','evidence'):
+   html=(DIST/route/'index.html').read_text()
+   self.assertNotIn('/Portfolio/opsblaze.js',html);self.assertNotIn('/Portfolio/repolens.js',html);self.assertNotIn('/Portfolio/home.css',html)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

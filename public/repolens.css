@@ -1,0 +1,22 @@
+/* RepoLens: native explanatory workflow, using the shared palette. */
+.repo-studio{margin-block:1.5rem;padding:clamp(.85rem,3vw,1.7rem);background:var(--surface);border:1px solid var(--rule);border-radius:1.2rem;position:relative;overflow:clip}
+.repo-studio-head{display:grid;gap:.3rem}
+.repo-studio-head p{margin:0 0 .5rem}
+.repo-steps{border:0;padding:0;margin:1rem 0;min-inline-size:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.repo-steps legend{font-weight:650;color:var(--muted);padding:0 0 .65rem}
+.repo-steps label{min-inline-size:0;margin:0;position:relative;display:flex;align-items:center;gap:.45rem;min-height:64px;border:1px solid var(--line);border-radius:.7rem;padding:.6rem;cursor:pointer;background:var(--bg)}
+.repo-steps label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.repo-steps label:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.repo-steps input{accent-color:var(--accent);flex-shrink:0;width:17px;height:17px;margin:0;padding:0;min-height:0}
+.repo-steps label span{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.repo-steps small{color:var(--accent);margin-bottom:.25rem}
+.repo-inspector{display:grid;align-content:center;min-height:9.5rem;border-inline-start:3px solid var(--accent);padding:1rem;background:var(--bg);border-radius:0 .75rem .75rem 0}
+.repo-inspector-tag{font:650 .72rem/1.4 ui-monospace,monospace;letter-spacing:.08em;color:var(--muted);margin-bottom:.55rem}
+.repo-inspector h3{margin:0 0 .35rem;font-size:clamp(1.15rem,2vw,1.55rem)}
+.repo-inspector p{margin:0;max-width:100%;overflow-wrap:anywhere}
+.repo-architecture{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.repo-architecture .node{border-top:2px solid var(--accent);border-radius:.7rem;position:relative}
+.repo-architecture .node summary{gap:.35rem}
+.repo-architecture .node-index{font-size:1.1rem}
+@media(max-width:850px){.repo-steps,.repo-architecture{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.repo-steps,.repo-architecture{grid-template-columns:minmax(0,1fr)}.repo-steps label{min-height:44px}.repo-inspector{min-height:0}}

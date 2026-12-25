@@ -1,0 +1,122 @@
+[
+  {
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "author": "UI/UX Pro Max",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "design tokens and responsive guidance",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://github.com/Leonxlnx/taste-skill",
+    "author": "Taste Skill",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "Three genuinely distinct art direction studies",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://github.com/pbakaus/impeccable",
+    "author": "Impeccable",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "documented baseline critique and independent review",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://emilkowal.ski/ui/7-practical-animation-tips",
+    "author": "Emil Kowalski",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "finite meaningful interaction",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://motion.dev/docs/react-accessibility",
+    "author": "Motion",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "reduced-motion options",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://threejs.org/manual/pages/rendering-on-demand.html",
+    "author": "Three.js",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "avoid continuous rendering",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://gsap.com/docs/v3/GSAP/gsap.matchMedia/",
+    "author": "GSAP",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "reduced-motion and cleanup principles",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://www.w3.org/WAI/tutorials/carousels/animations/",
+    "author": "W3C",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "user-controlled playback",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API",
+    "author": "MDN",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "visibility cleanup",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://reactflow.dev/learn/advanced-use/accessibility",
+    "author": "React Flow",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "keyboard accessibility of graph interaction",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://echarts.apache.org/handbook/en/best-practices/aria/",
+    "author": "Apache ECharts",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "textual chart scope and accessible labels",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://vercel.com/design/guidelines",
+    "author": "Vercel",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "native interface and focus",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://bruno-simon.com/",
+    "author": "Bruno Simon",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "interaction intrinsic to subject",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://resend.com/",
+    "author": "Resend",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "engineering product UI",
+    "disposition": "applied as design guidance; no copied source or assets"
+  },
+  {
+    "url": "https://linear.app/method/manage-design-projects",
+    "author": "Linear",
+    "publication_date": null,
+    "checked": "2026-12-25",
+    "actual_lesson": "verify design problem",
+    "disposition": "applied as design guidance; no copied source or assets"
+  }
+]

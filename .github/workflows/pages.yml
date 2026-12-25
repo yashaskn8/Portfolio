@@ -31,6 +31,8 @@ jobs:
           python build.py
           python tests/test_static.py
           node --check dist/app.js
+          node --check dist/repolens.js
+          node --check dist/opsblaze.js
           python scripts/check_asset_budget.py
           python -m pip install -r qa/requirements.txt
           python -m playwright install --with-deps chromium firefox webkit

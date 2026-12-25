@@ -49,6 +49,7 @@ if(toy){
  const verdict=withheld.checked?'Unknown':actual===expected?'Agrees on this input':'Mismatch';
  document.getElementById('toy-verdict').textContent=verdict;
  document.getElementById('toy-output').textContent=withheld.checked?'UNKNOWN — without a behavior contract, an output alone establishes no defect.':`Inputs ${a}, ${b}: expected ${expected}; toy output ${actual}. `+(actual===expected?'Agrees on this input; no universal proof.':'Mismatch; inspect the selected division operation.');
+ document.dispatchEvent(new Event('repo-example-updated'));
  };
  [toy,operator,withheld].forEach(el=>{el.addEventListener('change',update);reveal(el.closest('.js-only'))});
  // History traversal may restore form values after pageshow; derive from the restored controls.

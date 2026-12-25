@@ -1,4 +1,4 @@
-# Yashas K N — Engineering Field Notes
+# Yashas K N — Computational Engineering Studio
 Personal portfolio featuring RepoLens (restricted research project) and OpsBlaze (public operational-intelligence research). Static output, no backend, no analytics, no external AI services.
 ## Build
 Python 3.12+ and optional Node for syntax check:
@@ -6,6 +6,8 @@ Python 3.12+ and optional Node for syntax check:
 python build.py
 python tests/test_static.py
 node --check dist/app.js
+node --check dist/repolens.js
+node --check dist/opsblaze.js
 ```
 The output is `dist/`. Serve it under the GitHub Pages project path `/Portfolio/`:
 ```sh
@@ -23,6 +25,8 @@ npm ci --prefix qa --ignore-scripts --no-fund --no-audit
 python build.py
 python tests/test_static.py
 node --check dist/app.js
+node --check dist/repolens.js
+node --check dist/opsblaze.js
 python scripts/check_asset_budget.py
 ```
 Linux CI uses `python -m playwright install --with-deps chromium firefox webkit` to provide system libraries. Run the installed browser tests with axe enabled (POSIX shell):
@@ -37,7 +41,9 @@ Download the raw pinned [report](https://github.com/yashaskn8/OpsBlaze/blob/670e
 python scripts/recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json
 ```
 This checks byte identities, counts candidate ranks, reconciles declared partitions, reported extraction counts and candidate summary arithmetic. It neither executes either engine nor fetches the original dataset. Incumbent per-case ranks, independent holdout custody, completeness of the original dataset, autonomous incident detection and production results are not verified.
+## V3 visual architecture
+The homepage Engineering Atlas uses native radio controls and SVG; the two case pages provide progressive teaching interactions. See [design decisions](docs/design/DESIGN.md), [tokens](docs/design/DESIGN_TOKENS.json), and [design-skill qualification](docs/design/DESIGN_SKILLS_QUALIFICATION.json). Route-specific local assets are enforced by the asset checker; enhanced routes are capped at 64 KiB eager uncompressed bytes and other routes retain 56 KiB. Existing published benchmark evidence remains unchanged.
 ## Content maintenance
 Edit `build.py` for site content; `public/` for CSS, JS and original graphics. Update public evidence only after checking immutable sources. Do not copy private RepoLens source, private metrics, personal resumes or unverified credentials into the repository. Technical notes are unpublished, not peer-reviewed papers.
 ## Deployment
-Project base path is /Portfolio/. A Pages deployment is not a release approval; qualify build, privacy, accessibility and responsive behavior first. GitHub Pages publishing source must be configured to Actions before manual deployment. Actual public deployment must be verified separately.
+Project base path is /Portfolio/. A Pages deployment is not a release approval; qualify build, privacy, accessibility and responsive behavior first. GitHub Pages publishing source must be configured to Actions before qualified deployment. The existing gated workflow runs on main pushes and supports manual dispatch. Actual public deployment must be verified separately.

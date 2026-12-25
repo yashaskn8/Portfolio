@@ -1,0 +1,57 @@
+[
+  {
+    "name": "UI/UX Pro Max",
+    "upstream": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "head": "ff766afaf358fc23462bc1c59a0a94839bfcdee4",
+    "license": "MIT upstream",
+    "inspected": "Official LICENSE, README and bundled design SKILL documentation via web search; git ls-remote HEAD",
+    "installed": false,
+    "scriptsExecuted": false,
+    "contribution": "Systematic color, typography, spacing and motion tokens; responsive checks",
+    "qualification": "Manual documentation guidance; no executable capability claimed"
+  },
+  {
+    "name": "Taste Skill",
+    "upstream": "https://github.com/Leonxlnx/taste-skill",
+    "head": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+    "license": "MIT upstream",
+    "inspected": "Official README and LICENSE via web search; git ls-remote HEAD",
+    "installed": false,
+    "scriptsExecuted": false,
+    "contribution": "Three distinct art directions and real Chromium review at 1440/390, common grid and standalone meaningful signature stage",
+    "qualification": "Manual documentation guidance; no executable capability claimed"
+  },
+  {
+    "name": "Impeccable",
+    "upstream": "https://github.com/pbakaus/impeccable",
+    "head": "dfc1d237aa85aace4f0a0b5d3dfd14a41626803a",
+    "license": "Apache 2.0 skill metadata",
+    "inspected": "Official SKILL.md, critique playbook and README via web search; git ls-remote HEAD",
+    "installed": false,
+    "scriptsExecuted": false,
+    "contribution": "Baseline visual failure analysis and redesigned concept critique; separate independent QA required",
+    "qualification": "Manual guidance, not automated detector/audit"
+  },
+  {
+    "name": "Emil Kowalski Design Engineering",
+    "upstream": "https://github.com/emilkowalski/skills",
+    "head": null,
+    "license": "MIT per official license",
+    "inspected": "Official readable SKILL.md and animation guidance; GitHub metadata lookup unavailable",
+    "installed": false,
+    "scriptsExecuted": false,
+    "contribution": "Finite interaction-focused timing and reduced-motion fallback; native atlas",
+    "qualification": "Manual documentation guidance; no installed executable claimed"
+  },
+  {
+    "name": "Vercel Agent Skills",
+    "upstream": "https://github.com/vercel-labs/agent-skills",
+    "head": "434b7f91364665f2f733b310ec54809bf8f37937",
+    "license": "License not verified in tool access; no upstream code copied",
+    "inspected": "Pinned web-design-guidelines v1.1.0 source and official web interface guidance",
+    "installed": false,
+    "scriptsExecuted": false,
+    "contribution": "Native semantics, visible focus, touch targets, progressive enhancement and performance checks",
+    "qualification": "Manual readable guidance; no installed executable claimed"
+  }
+]

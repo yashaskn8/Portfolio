@@ -189,8 +189,8 @@ with tempfile.TemporaryDirectory() as tmp:
      expect(page.locator('#search-results li:visible')).to_have_count(1)
      expect(page.locator('#search-results li:visible a')).to_have_attribute('href','/Portfolio/profile/#competencies')
     page.locator('#search-results li:visible a').click();assert page.url.endswith('profile/#competencies')
-    expect(page.locator('#competencies .competency-row').first).to_contain_text('Not demonstrated')
-    assert page.locator('#agentic-gaps').bounding_box()['y'] < page.locator('#transferable-patterns').bounding_box()['y']
+    expect(page.locator('#competencies .competency-row').last).to_contain_text('Not demonstrated')
+    assert page.locator('#transferable-patterns').bounding_box()['y'] < page.locator('#agentic-gaps').bounding_box()['y']
     page.locator('a[href="#agentic-gaps"]').click();assert page.url.endswith('#agentic-gaps')
     expect(page.locator('#agentic-gaps')).to_be_visible()
     page.locator('#competencies a[href="/Portfolio/repolens/#proposal-vs-proof"]').click();assert page.url.endswith('repolens/#proposal-vs-proof');expect(page.locator('#proposal-vs-proof')).to_be_visible()
@@ -253,7 +253,32 @@ with tempfile.TemporaryDirectory() as tmp:
       assert target.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight}')
       section_returns+=1
     assert section_returns==4
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'case_section_returns_verified':section_returns,'result':'pass'})
+    # V3 meaningful signature interactions: native atlas, actual toy state, controlled timer.
+    page.set_viewport_size({'width':390,'height':844});page.goto(url)
+    expect(page.locator('.atlas-figure-program')).to_be_visible();expect(page.locator('.atlas-figure-runtime')).not_to_be_visible()
+    page.locator('label[for="atlas-runtime"]').click();expect(page.locator('.atlas-figure-runtime')).to_be_visible();expect(page.locator('.atlas-figure-program')).not_to_be_visible()
+    expect(page.locator('.atlas-figure-runtime a')).to_have_attribute('href','/Portfolio/opsblaze/#demo')
+    page.locator('#atlas-runtime').focus();page.keyboard.press('ArrowLeft');expect(page.locator('.atlas-figure-program')).to_be_visible()
+    assert page.locator('.atlas-figure-program').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
+    page.goto(url+'repolens/#demo');expect(page.locator('#repo-studio')).to_be_visible()
+    page.locator('#toy-input').select_option('negative');page.locator('#toy-operator').select_option('true')
+    page.locator('input[name="repo-stage"][value="operator"]').check();expect(page.locator('#repo-stage-description')).to_contain_text('-2.5')
+    page.locator('#toy-contract').check();page.locator('input[name="repo-stage"][value="compare"]').check()
+    expect(page.locator('#repo-stage-description')).to_contain_text('Unknown')
+    page.locator('input[name="repo-stage"][value="compare"]').focus();page.keyboard.press('ArrowLeft')
+    expect(page.locator('#repo-stage-title')).to_have_text('Establish expected behavior')
+    expect(page.locator('#repo-stage-description')).to_contain_text('Contract withheld')
+    page.goto(url+'opsblaze/#demo');expect(page.locator('#ops-player')).to_be_visible();expect(page.locator('#ops-play')).to_have_text('Play')
+    page.locator('#ops-next').click();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency · connection error')
+    page.locator('#toy-missing').check();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency observation withheld')
+    page.locator('[data-ops-stage="3"]').click();expect(page.locator('#ops-stage-text')).to_contain_text('origin unresolved')
+    page.locator('#ops-reset').click();expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 01 / 04')
+    page.locator('#ops-play').click();expect(page.locator('#ops-play')).to_have_text('Pause')
+    expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 02 / 04',timeout=3500)
+    page.locator('#ops-play').click();expect(page.locator('#ops-play')).to_have_text('Play')
+    paused=page.locator('#ops-stage-counter').inner_text();page.wait_for_timeout(2200);expect(page.locator('#ops-stage-counter')).to_have_text(paused)
+    page.locator('#ops-reset').focus();page.keyboard.press('Enter');expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 01 / 04')
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'transferable_before_gap':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'case_section_returns_verified':section_returns,'v3_atlas_modes':2,'v3_repo_studio_verified':True,'v3_ops_playback_verified':True,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
@@ -285,7 +310,7 @@ with tempfile.TemporaryDirectory() as tmp:
      expect(np.locator('#search-results a[href="/Portfolio/'+path+'"]')).to_be_visible()
     assert 'all topic links' in np.locator('#topic-search noscript').text_content()
     np.locator('#search-results a[href="/Portfolio/opsblaze/#reproducibility"]').click();assert np.url.endswith('opsblaze/#reproducibility')
-    np.goto(url+'profile/#competencies');expect(np.locator('#competencies .competency-row').first).to_contain_text('Not demonstrated')
+    np.goto(url+'profile/#competencies');expect(np.locator('#competencies .competency-row').last).to_contain_text('Not demonstrated')
     expect(np.get_by_role('heading',name='Evidence still needed (learning goals, not completed work)')).to_be_visible()
     expect(np.locator('#competencies a[href="/Portfolio/repolens/#proposal-vs-proof"]')).to_be_visible()
     np.set_viewport_size({'width':320,'height':844});np.goto(url+'writing/#note-4')
@@ -306,6 +331,10 @@ with tempfile.TemporaryDirectory() as tmp:
       nojs_section_returns+=1
     assert nojs_section_returns==4
     next(row for row in results if row.get('browser')==name and 'interactions' in row)['case_section_returns_nojs_verified']=nojs_section_returns
+    np.goto(url);expect(np.locator('.atlas-figure-program')).to_be_visible();np.locator('label[for="atlas-runtime"]').click();expect(np.locator('.atlas-figure-runtime')).to_be_visible()
+    np.goto(url+'repolens/#demo');expect(np.locator('#repo-studio')).not_to_be_visible();expect(np.locator('#toy-reference')).to_be_visible()
+    np.goto(url+'opsblaze/#demo');expect(np.locator('#ops-player')).not_to_be_visible();expect(np.locator('#toy-observation')).to_be_visible()
+    next(row for row in results if row.get('browser')==name and 'interactions' in row)['v3_nojs_verified']=True
     nojs.close();context.close()
  server.shutdown()
 report={'cases':results,'errors':errors}

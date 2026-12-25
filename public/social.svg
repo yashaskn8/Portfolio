@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#101917"/><path d="M80 80H1120V550H80z" fill="none" stroke="#70867b" stroke-width="2"/><text x="120" y="155" font-family="monospace" font-size="24" fill="#8ee1c0">YASHAS K N / ENGINEERING PORTFOLIO</text><text x="120" y="290" font-family="Georgia,serif" font-size="77" fill="#edf2ed">Engineering systems.</text><text x="120" y="385" font-family="Georgia,serif" font-size="77" fill="#8ee1c0">Evidence first.</text><text x="120" y="490" font-family="sans-serif" font-size="30" fill="#b7c6bd">RepoLens  •  OpsBlaze</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+ <rect width="1200" height="630" fill="#0b1221"/>
+ <rect x="66" y="66" width="1068" height="498" rx="20" fill="#111e30" stroke="#62788f"/>
+ <text x="112" y="135" font-family="monospace" font-weight="600" letter-spacing="3" font-size="23" fill="#61d7ee">YASHAS K N / COMPUTATIONAL ENGINEERING</text>
+ <text x="108" y="260" font-family="system-ui,sans-serif" font-weight="750" font-size="74" fill="#f3f6fb">Engineering systems</text>
+ <text x="112" y="332" font-family="system-ui,sans-serif" font-size="30" fill="#b6c3d6">Program reasoning · Operational intelligence</text>
+ <g fill="none" stroke="#61d7ee" stroke-width="3"><path d="M162 447H360Q385 447 385 422H560M162 501H360Q385 501 385 526H560M560 422V526M560 474H1010"/><circle cx="162" cy="447" r="7" fill="#61d7ee"/><circle cx="162" cy="501" r="7" fill="#61d7ee"/><circle cx="1010" cy="474" r="7" fill="#61d7ee"/></g>
+ <text x="112" y="407" font-family="monospace" font-size="18" fill="#b6c3d6">CONCEPTUAL ENGINEERING MAP</text></svg>
