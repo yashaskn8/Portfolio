@@ -185,6 +185,38 @@ class Qualification(unittest.TestCase):
   page=(DIST/'evidence/index.html').read_text()
   self.assertLess(page.index('id="claim-register"'),page.index('id="topic-search"'))
   self.assertIn('View machine-readable evidence (JSON)',page)
+ def test_hour8_exact_output_inventory(self):
+  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
+  self.assertEqual({f.relative_to(DIST).as_posix() for f in DIST.rglob('*') if f.is_file()},expected)
+  self.assertEqual((DIST/'.nojekyll').read_bytes(),b'')
+ def test_hour8_unexpected_artifacts_rejected(self):
+  import tempfile,shutil
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); shutil.copyfile(ROOT/'build.py',root/'build.py');shutil.copytree(ROOT/'public',root/'public')
+   args=[sys.executable,str(root/'build.py')]
+   self.assertEqual(subprocess.run(args,capture_output=True).returncode,0)
+   for relative in ('public/unreviewed.txt','dist/stale.txt','dist/repolens/stale.txt'):
+    with self.subTest(relative=relative):
+     path=root/relative; path.write_text('harmless test fixture')
+     result=subprocess.run(args,capture_output=True,text=True)
+     self.assertNotEqual(result.returncode,0);self.assertIn('Unexpected artifact entry',result.stderr)
+     path.unlink()
+   link=root/'dist/repolens/linked.txt';link.symlink_to(root/'public/style.css')
+   result=subprocess.run(args,capture_output=True,text=True)
+   self.assertNotEqual(result.returncode,0);self.assertIn('Unexpected artifact entry',result.stderr);link.unlink()
+   (root/'dist/.nojekyll').write_text('stale marker')
+   self.assertEqual(subprocess.run(args,capture_output=True).returncode,0)
+   self.assertEqual((root/'dist/.nojekyll').read_bytes(),b'')
+   (root/'public/style.css').unlink()
+   result=subprocess.run(args,capture_output=True,text=True)
+   self.assertNotEqual(result.returncode,0);self.assertIn('Missing expected artifact',result.stderr)
+ def test_hour8_privacy_and_methodology_copy(self):
+  self.assertIn('not data redaction',(DIST/'repolens/index.html').read_text())
+  self.assertIn('not the original full-task benchmark score',(DIST/'opsblaze/index.html').read_text())
+  self.assertIn('Download raw file control',(DIST/'opsblaze/index.html').read_text())
+  privacy=(DIST/'privacy/index.html').read_text()
+  self.assertIn('logs and stores visitor IP addresses',privacy)
+  self.assertIn('does not submit their inputs',privacy)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
