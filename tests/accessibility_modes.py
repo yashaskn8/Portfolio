@@ -3,7 +3,7 @@ import json, os, threading, tempfile
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 ROOT=Path(__file__).resolve().parents[1]
 ROUTES=['','repolens/','opsblaze/','writing/','evidence/','profile/','privacy/','accessibility/','404.html']
 VIEWPORTS=[(320,844),(390,844),(844,390),(1440,900)]
@@ -38,14 +38,28 @@ with tempfile.TemporaryDirectory() as tmp:
     # visible outline throughout the focus order. A full AT/zoom audit is separate.
     page.set_viewport_size({'width':320,'height':844})
     for route in ROUTES:
-     page.goto(url+route);seen=[];finished=False;reverse_ok=False
+     page.goto(url+route);seen=[];finished=False;reverse_ok=False;settled=[]
      page.evaluate("window.__focusProbe={ids:new WeakMap(),next:0}")
      def focus_state():
-      return page.evaluate("""()=>{let e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e),m=window.__focusProbe;if(!m.ids.has(e))m.ids.set(e,++m.next);return{key:m.ids.get(e),tag:e.tagName,id:e.id||'',last:e===document.querySelector('footer a:last-of-type'),skip:e.classList.contains('skip'),copy:e.hasAttribute('data-copy'),visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth,focus:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}}""")
+      return page.evaluate("""()=>{let e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e),m=window.__focusProbe;if(!m.ids.has(e))m.ids.set(e,++m.next);return{key:m.ids.get(e),tag:e.tagName,id:e.id||'',href:e.getAttribute('href'),rect:[r.left,r.top,r.right,r.bottom],last:e===document.querySelector('footer a:last-of-type'),skip:e.classList.contains('skip'),copy:e.hasAttribute('data-copy'),visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth,focus:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0}}""")
      for i in range(180):
       page.keyboard.press('Tab')
       x=focus_state()
       if x['tag']=='BODY':break
+      # Native focus scrolling can settle asynchronously across browser engines.
+      # Do not scroll programmatically or forgive persistent invisibility.
+      if not x['visible'] and x['focus']:
+       initial=x
+       try:
+        page.wait_for_function("()=>{let e=document.activeElement,r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}",timeout=500)
+       except PlaywrightTimeoutError:
+        pass
+       x=focus_state()
+       if x['key']==initial['key'] and x['visible']:
+        settled.append({'initial':initial,'final':x,'max_wait_ms':500})
+       elif x['key']!=initial['key']:
+        # Never accept a different control as the original focus stop.
+        x=initial
       if any(y['key']==x['key'] for y in seen):break
       seen.append(x)
       if len(seen)==2:
@@ -62,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
      visited={x['id'] for x in seen}
      copy_ok=route not in ('repolens/','opsblaze/') or any(x['copy'] for x in seen)
      ok=finished and bool(seen) and seen[0]['skip'] and required<=visited and copy_ok and reverse_ok and reduced and all(x['visible'] and x['focus'] for x in seen)
-     row=dict(browser=name,route=route,mode='keyboard',controls=len(seen),reached_footer=finished,required_controls_seen=required<=visited and copy_ok,reverse_ok=reverse_ok,reduced_motion=reduced,result='pass' if ok else 'fail',failures=[x for x in seen if not(x['visible'] and x['focus'])])
+     row=dict(browser=name,route=route,mode='keyboard',controls=len(seen),reached_footer=finished,required_controls_seen=required<=visited and copy_ok,reverse_ok=reverse_ok,reduced_motion=reduced,result='pass' if ok else 'fail',native_scroll_settled=settled,failures=[x for x in seen if not(x['visible'] and x['focus'])])
      rows.append(row)
      if not ok:errors.append(row)
  server.shutdown()

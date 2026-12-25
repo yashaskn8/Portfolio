@@ -66,3 +66,6 @@ main{overflow-wrap:anywhere}
 #demo pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #demo pre code{overflow-wrap:anywhere}
 @media(max-width:780px){.home-hero,.two,.three,.reading-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Give a wrapped search result one predictable focus/touch box. */
+#search-results a{display:block;width:fit-content;max-width:100%;min-height:24px;scroll-margin-block:.5rem}
