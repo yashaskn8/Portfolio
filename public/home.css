@@ -87,6 +87,7 @@
 
 .premium-atlas:focus-within .premium-trace{animation:premium-trace 680ms cubic-bezier(.22,.7,.25,1) forwards}@media(prefers-reduced-motion:reduce){.premium-atlas:focus-within .premium-trace{animation:none}}
 /* Defer offscreen editorial sections; native fragment and keyboard navigation reveal them. */
-@supports(content-visibility:auto){#laboratory,#focus,#reading,#connect{content-visibility:auto;contain-intrinsic-size:auto 720px}#laboratory:target,#laboratory:focus-within,#focus:target,#focus:focus-within,#reading:target,#reading:focus-within,#connect:target,#connect:focus-within{content-visibility:visible}}
+/* Link-bearing home sections retain accurate scroll geometry in native browsers. */
+main>.section{content-visibility:visible}
 
 #projects p{text-wrap:pretty}.premium-work-index .domain{font-size:.85rem;color:var(--muted);margin:0}.premium-work-index .brief-item{align-content:start}
