@@ -82,7 +82,7 @@ class Qualification(unittest.TestCase):
   self.assertTrue((DIST/'sitemap.xml').is_file())
  def test_wave2_professional_sections(self):
   home=(DIST/'index.html').read_text()
-  self.assertIn('Early-career engineer',home);self.assertIn('150/150',home);self.assertIn('9/43',home)
+  self.assertIn('AI &amp; <em>systems engineering.',home);self.assertIn('Featured engineering projects',home);self.assertIn('Client/API contract walkthrough',home);self.assertIn('Telemetry, durable investigations and controlled recovery',home);self.assertIn('150/150',(DIST/'opsblaze/index.html').read_text());self.assertIn('9/43',(DIST/'opsblaze/index.html').read_text())
   for project in ('repolens','opsblaze'):
    t=(DIST/project/'index.html').read_text();self.assertIn('Case study sections',t);self.assertIn('30-second summary',t)
   self.assertIn('100/101', (DIST/'opsblaze/index.html').read_text())
@@ -95,8 +95,8 @@ class Qualification(unittest.TestCase):
   for path in ('/Portfolio/repolens/#demo','/Portfolio/opsblaze/#engineering-decisions','/Portfolio/opsblaze/#benchmarks'):
    self.assertIn(path,home)
   self.assertIn('id="review-path"',profile);self.assertIn('/Portfolio/opsblaze/#benchmark-insights',profile)
-  rep=(DIST/'repolens/index.html').read_text();self.assertIn('Reproduce the public teaching example',rep)
-  self.assertIn('not execution or validation of RepoLens itself',rep)
+  rep=(DIST/'repolens/index.html').read_text();self.assertIn('Reproduce the public contract walkthrough',rep)
+  self.assertIn('The restricted engine evaluation is separate from the public walkthrough.',rep)
   ops=(DIST/'opsblaze/index.html').read_text();self.assertIn('5/27 to 7/27',ops);self.assertIn('2/16',ops)
   self.assertIn('FRESH_EVALUATION_MANIFEST.json',ops)
   c=json.loads((DIST/'evidence.json').read_text())['opsblaze']['published_system_comparison'];self.assertEqual(c['bank']['candidate_top1']+c['telecom']['candidate_top1'],9);self.assertEqual(c['bank']['incumbent_top1']+c['telecom']['incumbent_top1'],7);self.assertEqual(c['bank']['denominator']+c['telecom']['denominator'],43)
@@ -104,22 +104,34 @@ class Qualification(unittest.TestCase):
  def test_hour2_competency_evidence(self):
   profile=(DIST/'profile/index.html').read_text()
   self.assertEqual(profile.count('class="competency-row"'),6)
-  self.assertIn('Not demonstrated',profile);self.assertIn('not proof of individual authorship',profile)
-  self.assertIn('not model-generated structured output',profile)
+  self.assertIn('Not demonstrated',profile);self.assertIn('they do not assign individual implementation credit.',profile)
+  self.assertIn('Validated incident requests and a versioned status view',profile)
   self.assertIn('/Portfolio/profile/#competencies',(DIST/'index.html').read_text())
   self.assertIn('/Portfolio/profile/#competencies',(DIST/'evidence/index.html').read_text())
   rows=json.loads((DIST/'evidence.json').read_text())['competencies']
   self.assertEqual(len(rows),6);self.assertEqual(rows[-1]['verification'],'Not demonstrated');self.assertEqual(rows[-1]['sources'],[])
   self.assertTrue(all(row['sources'] for row in rows[:-1]))
-  self.assertIn('published top-1: 9/43',(DIST/'index.html').read_text())
+  self.assertIn('Candidate top-1: <strong>9/43</strong>',(DIST/'opsblaze/index.html').read_text())
  def test_demo_methodology_scope(self):
   page=(DIST/'repolens/index.html').read_text()
-  self.assertIn('16 configurations: four pairs × two operators × two contract states',page)
-  self.assertIn('does not execute the displayed Python snippet or the RepoLens engine',page)
-  self.assertIn('The reference means are 2.5, 3, -2.5 and 0 respectively.',page)
+  self.assertIn('Four authored request payloads, two revisions and two contract states yield 16 finite UI configurations.',page)
+  self.assertIn('no HTTP request or RepoLens engine runs.',page)
+  self.assertIn('id="toy-payload-code"',page);self.assertIn('<tr><th scope="row">quantity</th><td>Match</td><td>Mismatch</td></tr>',page);self.assertIn('<tr><th scope="row">units</th><td>Mismatch</td><td>Match</td></tr>',page);self.assertIn('<tr><th scope="row">quantity, units</th><td>Match</td><td>Match</td></tr>',page);self.assertIn('<tr><th scope="row">note</th><td>Mismatch</td><td>Mismatch</td></tr>',page)
   self.assertIn('id="toy-operator-code"',page)
   wrappers=[attrs for tag,attrs in self.pages[DIST/'repolens/index.html'].elements if tag=='div' and 'demo-controls' in attrs.get('class','').split()]
   self.assertEqual(len(wrappers),1);self.assertIn('hidden',wrappers[0]);self.assertIn('js-only',wrappers[0]['class'].split())
+ def test_v4_recorded_demo_evidence(self):
+  manifest=json.loads((DIST/'evidence.json').read_text())
+  recorded=manifest['opsblaze']['recorded_walkthrough']
+  self.assertEqual(recorded['scenario_rows'],['P05','P06','P07','P13'])
+  self.assertTrue(recorded['source'].endswith('/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json'))
+  self.assertIn('P13 is separate',recorded['scope'])
+  ops=(DIST/'opsblaze/index.html').read_text()
+  self.assertIn('Recorded controlled laboratory results',ops);self.assertIn('P13  no ranked root | abstained',ops)
+  self.assertIn('P13 is a separate case, not a modified P06 observation.',ops)
+  repo=(DIST/'repolens/index.html').read_text()
+  self.assertNotIn('original arithmetic example',repo);self.assertNotIn('Fixed public arithmetic illustration',repo)
+  self.assertIn('Only required-key presence is checked.',repo);self.assertIn('<span>02 / Inspect</span><strong>API</strong>',repo);self.assertIn('<span>03 / Compare</span><strong>Rule</strong>',repo);self.assertIn('Client request builder (illustrative)',repo)
  def test_hour3_benchmark_receipt_and_scope(self):
   p=(DIST/'opsblaze/index.html').read_text()
   self.assertIn('34/43 first-rank misses',p)
@@ -142,13 +154,13 @@ class Qualification(unittest.TestCase):
   self.assertEqual(ops.count('class="measurement-scope"'),7)
   repo=(DIST/'repolens/index.html').read_text()
   self.assertIn('href="#demo">Try the worked example',repo)
-  self.assertLess(repo.index('The browser models four fixed'),repo.index('id="toy-operator-code"'))
+  self.assertLess(repo.index('A cart request builder still sends quantity'),repo.index('id="toy-operator-code"'))
  def test_hour5_interaction_fallback(self):
   e=(DIST/'evidence/index.html').read_text()
   self.assertEqual(e.count('data-search='),18)
   self.assertIn('id="search-clear"',e);self.assertIn('all topic links are available',e)
   o=(DIST/'opsblaze/index.html').read_text();r=(DIST/'repolens/index.html').read_text()
-  self.assertIn('Copy shown observations',o);self.assertIn('Copy Python snippet',r)
+  self.assertIn('Copy shown observations',o);self.assertIn('Copy selected contract example',r)
   self.assertIn('All seven measurements are shown',o);self.assertIn('a fixed example is shown',r)
   for page in (o,r):
    self.assertIn('class="copy-status" role="status" aria-atomic="true"',page)
@@ -165,7 +177,7 @@ class Qualification(unittest.TestCase):
    self.assertTrue(all(row.get(k) for k in ('claim','kind','scope','limit','sources')))
    self.assertIn('id="claim-'+row['id']+'"',page)
    for src in row['sources']:self.assertIn(src['url'],page)
-  demo=manifest['repolens']['public_illustration'];self.assertEqual(demo['ui_configurations'],16)
+  current=manifest['repolens']['public_illustration'];self.assertEqual(current['ui_configurations'],16);self.assertIn('required-key presence only',current['scope_of_count']);self.assertNotIn('prior_qualification_run',current);demo=manifest['repolens']['historical_arithmetic_illustration'];self.assertEqual(demo['ui_configurations'],16)
   self.assertEqual(demo['prior_qualified_website_commit'],'b362617047f12c14035ad146110e369dbdc26b76')
   self.assertTrue(demo['source'].endswith('/public/app.js'));self.assertTrue(demo['test_specification'].endswith('/tests/browser.py'))
   self.assertTrue(demo['prior_qualification_run'].endswith('/51680318679'))
@@ -209,7 +221,7 @@ class Qualification(unittest.TestCase):
   self.assertLess(page.index('id="claim-register"'),page.index('id="topic-search"'))
   self.assertIn('View machine-readable evidence (JSON)',page)
  def test_hour8_exact_output_inventory(self):
-  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','policy.css','editorial.css','project-base.css','home.css','writing.css','repolens.css','repolens.js','opsblaze.css','opsblaze.js','hero-sculpture-480.webp','hero-sculpture-960.webp','hero-sculpture-1280.webp','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
+  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','hero-motion.js','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','policy.css','editorial.css','project-base.css','home.css','writing.css','repolens.css','repolens.js','opsblaze.css','opsblaze.js','hero-sculpture-480.webp','hero-sculpture-960.webp','hero-sculpture-1280.webp','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
   self.assertEqual({f.relative_to(DIST).as_posix() for f in DIST.rglob('*') if f.is_file()},expected)
   self.assertEqual((DIST/'.nojekyll').read_bytes(),b'')
  def test_hour8_unexpected_artifacts_rejected(self):
@@ -244,7 +256,7 @@ class Qualification(unittest.TestCase):
   home=(DIST/'index.html').read_text();profile=(DIST/'profile/index.html').read_text()
   self.assertIn('href="/Portfolio/repolens/#demo">Try public example',home)
   self.assertLess(profile.index('id="review-path"'),profile.index('id="competencies"'))
-  self.assertIn('Connect on LinkedIn',profile);self.assertIn('View GitHub',profile)
+  self.assertIn('Connect on LinkedIn',profile);self.assertIn('Explore my GitHub',profile)
   e=self.pages[DIST/'evidence/index.html']
   result_links={a.get('href') for tag,a in e.elements if tag=='a'}
   for path in ('/Portfolio/evidence/#claim-register','/Portfolio/evidence/#source-map','/Portfolio/privacy/','/Portfolio/accessibility/'):
@@ -337,7 +349,7 @@ class Qualification(unittest.TestCase):
   self.assertIn('<pre id="recount-command"><code>python recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json</code></pre>',html)
  def test_note_contextual_evidence(self):
   html=(DIST/'writing/index.html').read_text()
-  expected=[('repolens/#demo','repolens/#evaluation'),('opsblaze/#benchmarks','opsblaze/#benchmark-insights'),('opsblaze/#reproducibility','evidence/#claim-register'),('opsblaze/#demo','opsblaze/#workflow-controls')]
+  expected=[('repolens/#demo','repolens/#evaluation'),('opsblaze/#engineering-decisions','opsblaze/#architecture'),('opsblaze/#benchmarks','opsblaze/#benchmark-insights'),('opsblaze/#workflow-controls','opsblaze/#engineering-decisions')]
   for i,paths in enumerate(expected,1):
    article=html.split(f'<article class="note" id="note-{i}">',1)[1].split('</article>',1)[0]
    self.assertEqual(article.count('Related illustrations and evidence:'),1)
@@ -364,7 +376,7 @@ class Qualification(unittest.TestCase):
  def test_v3_native_visual_experiences(self):
   home=(DIST/'index.html').read_text();repo=(DIST/'repolens/index.html').read_text();ops=(DIST/'opsblaze/index.html').read_text()
   self.assertIn('CONCEPTUAL SYSTEM MAP',home);self.assertIn('ILLUSTRATION · NOT LIVE',home)
-  self.assertEqual(home.count('name="atlas-mode"'),2)
+  self.assertEqual(sum(1 for tag,attrs in self.pages[DIST/'index.html'].elements if tag=='input' and attrs.get('name')=='atlas-mode'),2)
   self.assertEqual(sum(1 for tag,attrs in self.pages[DIST/'repolens/index.html'].elements if tag=='input' and attrs.get('name')=='repo-stage'),4);self.assertIn('id="repo-studio"',repo)
   self.assertEqual(ops.count('data-ops-stage='),4)
   for k in ('ops-play','ops-prev','ops-next','ops-reset'):self.assertIn(f'id="{k}"',ops)
@@ -415,10 +427,36 @@ class Qualification(unittest.TestCase):
   self.assertNotIn('src="/Portfolio/app.js"',home)
   for route in ('repolens','opsblaze','evidence','profile','writing','privacy','accessibility'):
    html=(DIST/route/'index.html').read_text();self.assertEqual('src="/Portfolio/app.js"' in html,route=='opsblaze');self.assertIn('</header><script>(function(){'+prefix+'})();</script><main',html)
-  feature=(DIST/'app.js').read_text();self.assertNotIn("document.getElementById('theme')",feature);self.assertTrue(feature.endswith(app.partition('const filter=')[1]+app.partition('const filter=')[2]))
+  markers=('const filter=','const search=','let copyEpoch=','const toy=','const missing=','for(const b of document.querySelectorAll','// Native reading orientation.')
+  offsets=[app.index(m) for m in markers];self.assertEqual(offsets,sorted(offsets))
+  chunks=[app[a:b] for a,b in zip(offsets,offsets[1:]+[len(app)])]
+  prefix_features='"use strict";\nconst reveal=el=>{if(el)el.hidden=false};\n'
+  expected={k:prefix_features+''.join(chunks[i] for i in ids) for k,ids in {'opsblaze':(0,2,4,5,6),'repolens':(2,3,5,6),'evidence':(1,)}.items()}
+  feature=(DIST/'app.js').read_text();self.assertEqual(feature,expected['opsblaze']);self.assertNotIn("document.getElementById('theme')",feature);self.assertNotIn("const toy=",feature);self.assertNotIn("const search=",feature)
   for route,target in [('repolens','id="demo"'),('evidence','id="topic-search"')]:
-   html=(DIST/route/'index.html').read_text();self.assertGreater(html.index('<script>(function(){'+feature+'})();</script>'),html.index(target))
+   html=(DIST/route/'index.html').read_text();self.assertGreater(html.index('<script>(function(){'+expected[route]+'})();</script>'),html.index(target))
+  self.assertNotIn('const missing=',expected['repolens']);self.assertNotIn('const toy=',expected['evidence']);self.assertNotIn('let copyEpoch=',expected['evidence'])
   self.assertIn('<script>(function(){'+(ROOT/'public/repolens.js').read_text()+'})();</script>',(DIST/'repolens/index.html').read_text())
+ def test_v6_hero_motion_source_and_scope(self):
+  home=(DIST/'index.html').read_text();src=(ROOT/'public/hero-motion.js').read_text()
+  self.assertIn('<script>(function(){'+src+'})();</script>',home)
+  self.assertIn('id="hero-motion" aria-controls="hero-field" hidden',home)
+  self.assertIn('class="hero-signals" viewBox="0 0 960 540" aria-hidden="true" focusable="false"',home)
+  self.assertIn('remaining=enabled?3:0',src);self.assertIn("document.addEventListener('visibilitychange',reconcile)",src)
+  self.assertNotIn('src="/Portfolio/hero-motion.js"',home)
+  for route in ('repolens','opsblaze','writing','profile','evidence','privacy','accessibility'):
+   self.assertNotIn('id="hero-motion"',(DIST/route/'index.html').read_text())
+  import hashlib
+  expected={'480': '06e93c62d5bb795fe4247dc946984c360d8e2ee7419b12839df20eb8cf2a6cfd', '960': '26c04340e96528194e5a517b0af034305632c92517a6dfa72ea8774c484b7429', '1280': '84704fd41d9fc8478c7e1a79d9610f629dca120121874a7d15290b794759ac73'}
+  for size in expected:
+   a=(ROOT/'public'/('hero-sculpture-'+size+'.webp')).read_bytes();b=(DIST/('hero-sculpture-'+size+'.webp')).read_bytes()
+   self.assertEqual(hashlib.sha256(a).hexdigest(),expected[size]);self.assertEqual(hashlib.sha256(b).hexdigest(),expected[size])
+ def test_v6_state_linked_technical_motion(self):
+  repo=(DIST/'repolens/index.html').read_text();ops=(DIST/'opsblaze/index.html').read_text()
+  self.assertIn('class="repo-trace" aria-hidden="true"',repo)
+  for key in ('trace-request','trace-contract','trace-verdict'):self.assertIn('id="'+key+'"',repo)
+  self.assertIn('id="ops-replay-summary" role="group"',ops);self.assertIn('id="ops-scrub" type="range" min="0" max="3"',ops)
+  app=(ROOT/'public/app.js').read_text();self.assertIn('duration:240',app);self.assertIn('aria-current',app);self.assertIn('rootMargin',app)
  def test_premium_hero_art_and_composition(self):
   html=(DIST/'index.html').read_text()
   self.assertIn('Original conceptual artwork · AI-generated',html)
@@ -433,7 +471,7 @@ class Qualification(unittest.TestCase):
   html=(DIST/'writing/index.html').read_text()
   self.assertEqual(html.count('class="note-figure"'),4)
   self.assertEqual(html.count('href="#notes-contents"'),4)
-  self.assertIn('Fixed teaching illustration',html); self.assertIn('150/150',html);self.assertIn('9/43',html)
+  self.assertIn('Authored cart contract example',html); self.assertIn('150/150',html);self.assertIn('9/43',html)
   self.assertIn('Published OpsBlaze evidence',html);self.assertIn('not peer reviewed',html)
   self.assertIn('/Portfolio/writing.css',html)
   for p in DIST.rglob('*.html'):

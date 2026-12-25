@@ -33,12 +33,14 @@ jobs:
           node --check dist/app.js
           node --check dist/repolens.js
           node --check dist/opsblaze.js
+          node --check dist/hero-motion.js
           python scripts/check_asset_budget.py
           python -m pip install -r qa/requirements.txt
           python -m playwright install --with-deps chromium firefox webkit
           npm ci --prefix qa --ignore-scripts --no-fund --no-audit
           AXE_JS="$PWD/qa/node_modules/axe-core/axe.min.js" python tests/browser.py
           python tests/accessibility_modes.py
+          python tests/motion.py
           mkdir -p .preview
           ln -s ../dist .preview/Portfolio
           python -m http.server 8000 --bind 127.0.0.1 --directory .preview &

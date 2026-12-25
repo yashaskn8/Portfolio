@@ -76,9 +76,11 @@ with tempfile.TemporaryDirectory() as tmp:
       if x['last']:finished=True;break
      reduced=page.evaluate("""()=>matchMedia('(prefers-reduced-motion: reduce)').matches && [...document.querySelectorAll('body *')].every(e=>{let s=getComputedStyle(e);return s.animationName==='none'&&s.transitionDuration.split(',').every(v=>parseFloat(v)===0)})""")
      required={'theme'}
+     if route=='':required.add('hero-motion')
      if route=='repolens/':required.update(['toy-input','toy-operator','toy-contract'])
-     if route=='opsblaze/':required.update(['toy-missing','filter'])
+     if route=='opsblaze/':required.update(['toy-missing','filter','ops-scrub'])
      if route=='evidence/':required.update(['search','search-clear'])
+     reduced=reduced and page.evaluate("()=>document.getAnimations().every(a=>a.playState!=='running')")
      visited={x['id'] for x in seen}
      copy_ok=route not in ('repolens/','opsblaze/') or any(x['copy'] for x in seen)
      ok=finished and bool(seen) and seen[0]['skip'] and required<=visited and copy_ok and reverse_ok and reduced and all(x['visible'] and x['focus'] for x in seen)

@@ -88,3 +88,7 @@ main{overflow-wrap:anywhere}
 #theme{min-inline-size:min(7.25rem,43vw)}#theme[hidden]{display:block!important;visibility:hidden}
 
 @supports(content-visibility:auto){main>.section,main .note{content-visibility:auto;contain-intrinsic-size:auto 680px}main>.section:target,main>.section:focus-within,main .note:target,main .note:focus-within{content-visibility:visible}}
+/* Reading and press feedback. */
+.case-index a[aria-current=location]{text-decoration-thickness:2px;color:var(--accent)}
+.bar>span{transform-origin:left center}
+@media(prefers-reduced-motion:no-preference){.button:active,.ops-player-controls button:active,.hero-motion:active{transform:translateY(1px)}}

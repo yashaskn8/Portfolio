@@ -18,15 +18,21 @@ if(theme && typeof matchMedia==='function'){
 }
 const filter=document.getElementById('filter');
 if(filter){
- const sync=()=>{let count=0;document.querySelectorAll('#benchmarks tr[data-kind]').forEach(row=>{row.hidden=filter.value!=='all'&&row.dataset.kind!==filter.value;if(!row.hidden)count++});const status=document.getElementById('filter-status');const text=count+(count===1?' measurement shown':' measurements shown');if(status.textContent!==text)status.textContent=text};
- filter.addEventListener('change',sync);window.addEventListener('pageshow',sync);sync();reveal(filter.closest('.js-only'));
+ const sync=()=>{let count=0;document.querySelectorAll('#benchmarks tr[data-kind]').forEach(row=>{const hidden=filter.value!=='all'&&row.dataset.kind!==filter.value;if(row.hidden!==hidden)row.hidden=hidden;if(!hidden)count++});const status=document.getElementById('filter-status');const text=count+(count===1?' measurement shown':' measurements shown');if(status.textContent!==text)status.textContent=text};
+ let effects=[],pref;try{pref=matchMedia('(prefers-reduced-motion: reduce)')}catch{}
+ const cancel=()=>{effects.forEach(a=>a.cancel());effects=[]};
+ filter.addEventListener('change',()=>{cancel();sync();if(!pref||pref.matches||document.hidden)return;
+  for(const bar of document.querySelectorAll('#benchmarks tr:not([hidden]) .bar span'))if(bar.animate)effects.push(bar.animate([{transform:'scaleX(.88)',opacity:.7},{transform:'scaleX(1)',opacity:1}],{duration:240,easing:'ease-out'}));
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});window.addEventListener('pagehide',cancel);pref?.addEventListener?.('change',cancel);
+ window.addEventListener('pageshow',sync);sync();reveal(filter.closest('.js-only'));
 }
 const search=document.getElementById('search');
 if(search){
  const update=()=>{
   const terms=search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   let count=0;
-  document.querySelectorAll('#search-results [data-search]').forEach(item=>{const indexed=item.dataset.search.toLowerCase();item.hidden=!terms.every(term=>indexed.includes(term));if(!item.hidden)count++});
+  document.querySelectorAll('#search-results [data-search]').forEach(item=>{const indexed=item.dataset.search.toLowerCase();const hidden=!terms.every(term=>indexed.includes(term));if(item.hidden!==hidden)item.hidden=hidden;if(!hidden)count++});
   const status=document.getElementById('search-status');
   const message=count===0?'0 results. Try fewer or different words, or clear the search.':count+(count===1?' result':' results');
   if(status.textContent!==message)status.textContent=message;
@@ -36,30 +42,29 @@ if(search){
  window.addEventListener('pageshow',update);update();reveal(document.getElementById('search-controls'));
 }
 let copyEpoch=0;
-const clearCopy=()=>{copyEpoch++;const status=document.querySelector('#demo .copy-status');if(status)status.textContent=''};
+const clearCopy=()=>{copyEpoch++;const status=document.querySelector('#demo .copy-status');if(status&&status.textContent)status.textContent=''};
 const toy=document.getElementById('toy-input');
 if(toy){
  const operator=document.getElementById('toy-operator'),withheld=document.getElementById('toy-contract');
- const pairs={odd:[2,3],even:[2,4],negative:[-2,-3],zero:[0,0]};
+ const payloads={old:{quantity:2},new:{units:2},both:{quantity:2,units:2},neither:{note:'gift'}};
+ const requiredKeys={before:'quantity',after:'units'};
  const setText=(key,value)=>{const el=document.getElementById('toy-'+key),text=String(value);if(el.textContent!==text)el.textContent=text};
  const reference=document.getElementById('toy-reference');
- const update=()=>{clearCopy();const [a,b]=pairs[toy.value];const expected=(a+b)/2;const actual=operator.value==='floor'?Math.floor(expected):expected;
- setText('operator-code',operator.value==='floor'?'//':'/');
- setText('observed',actual);
- setText('expected',withheld.checked?'Not provided':expected);
+ const update=()=>{clearCopy();const payload=payloads[toy.value],required=requiredKeys[operator.value];const keys=Object.keys(payload).join(', '),known=Object.hasOwn(payload,required);
+ setText('payload-code',JSON.stringify(payload));setText('operator-code',withheld.checked?'Not provided':required);
+ setText('observed',keys);setText('expected',withheld.checked?'Not provided':required);
  if(reference.hidden!==withheld.checked)reference.hidden=withheld.checked;
- const verdict=withheld.checked?'Unknown':actual===expected?'Agrees on this input':'Mismatch';
- setText('verdict',verdict);
- setText('output',withheld.checked?'UNKNOWN — without a behavior contract, an output alone establishes no defect.':`Inputs ${a}, ${b}: expected ${expected}; toy output ${actual}. `+(actual===expected?'Agrees on this input; no universal proof.':'Mismatch; inspect the selected division operation.'));
+ const verdict=withheld.checked?'Unknown':known?'Matches this contract':'Mismatch';setText('verdict',verdict);
+ setText('output',withheld.checked?'UNKNOWN — without a behavior contract, request keys alone establish no mismatch.':`Request keys: ${keys}. Required key: ${required}. `+(known?'Matches this contract; no full runtime proof.':'Mismatch; inspect the client/API contract boundary.'));
  document.dispatchEvent(new Event('repo-example-updated'));
  };
  [toy,operator,withheld].forEach(el=>el.addEventListener('change',update));
- // History traversal may restore form values after pageshow; derive from the restored controls.
  window.addEventListener('pageshow',()=>{setTimeout(update,0)});update();reveal(toy.closest('.demo-controls'));
 }
 const missing=document.getElementById('toy-missing');
 if(missing){
- const update=()=>{clearCopy();document.getElementById('toy-observation').hidden=missing.checked;document.getElementById('toy-output').textContent=missing.checked?'Dependency observation missing. Upstream latency alone does not resolve origin; preserve uncertainty.':'Database error precedes propagated latency. It is a plausible contributor; verify dependency signals and alternative hypotheses.'};
+ const obs=document.getElementById('toy-observation'),comparison=document.getElementById('toy-comparison'),output=document.getElementById('toy-output');
+ const update=()=>{clearCopy();if(obs.hidden!==missing.checked)obs.hidden=missing.checked;if(comparison.hidden===missing.checked)comparison.hidden=!missing.checked;const result=missing.checked?'P13 is a separate case: one analyzed observation, no ranked root, high uncertainty and abstention.':'P06 recorded prom-app-target first; controlled expected origin matched, uncertainty remained elevated.';if(output.textContent!==result)output.textContent=result};
  missing.addEventListener('change',update);window.addEventListener('pageshow',()=>{setTimeout(update,0)});update();document.querySelectorAll('#demo .js-only:not([data-copy])').forEach(reveal);
 }
 for(const b of document.querySelectorAll('[data-copy]')){
@@ -71,4 +76,19 @@ for(const b of document.querySelectorAll('[data-copy]')){
   if(epoch===copyEpoch)status.textContent=message;
  });
  reveal(b);
+}
+
+// Native reading orientation.
+{
+ const index=document.querySelector('.case-index');
+ if(index&&'IntersectionObserver' in window){
+  const sections=[...index.querySelectorAll('a[href^="#"]')].map(a=>[a,document.getElementById(a.getAttribute('href').slice(1))]).filter(x=>x[1]);
+  const visible=new Map();
+  const observer=new IntersectionObserver(entries=>{
+   for(const e of entries){if(e.isIntersecting)visible.set(e.target,e.boundingClientRect.top);else visible.delete(e.target)}
+   const current=[...visible].sort((a,b)=>a[1]-b[1])[0]?.[0];
+   for(const [a,target] of sections){if(target===current){if(a.getAttribute('aria-current')!=='location')a.setAttribute('aria-current','location')}else if(a.hasAttribute('aria-current'))a.removeAttribute('aria-current')}
+  },{rootMargin:'-12% 0px -58% 0px'});
+  sections.forEach(x=>observer.observe(x[1]));
+ }
 }
