@@ -227,6 +227,21 @@ class Qualification(unittest.TestCase):
   for path in ('/Portfolio/evidence/#claim-register','/Portfolio/evidence/#source-map','/Portfolio/privacy/','/Portfolio/accessibility/'):
    self.assertIn(path,result_links)
   self.assertIn('published candidate ranked the labeled component first in 9/43 cases (34 misses)',(DIST/'opsblaze/index.html').read_text())
+ def test_hour10_agentic_gap_and_transfer(self):
+  profile=(DIST/'profile/index.html').read_text()
+  self.assertLess(profile.index('id="agentic-gaps"'),profile.index('id="transferable-patterns"'))
+  self.assertLess(profile.index('Not demonstrated'),profile.index('Structured interfaces'))
+  self.assertIn('Evidence still needed (learning goals, not completed work)',profile)
+  self.assertIn('neither framework is claimed as an implemented dependency',profile)
+  self.assertIn('/Portfolio/repolens/#proposal-vs-proof',profile)
+  self.assertIn('/Portfolio/opsblaze/#workflow-controls',profile)
+  e=(DIST/'evidence/index.html').read_text()
+  self.assertIn('runtime agent skills learning goals memory model integration planning context trajectory coordination',e)
+  self.assertEqual(e.count('data-search='),18)
+  self.assertIn('conceptual, not implemented',(DIST/'repolens/index.html').read_text())
+  self.assertIn('historical test specifications using stub activities',(DIST/'opsblaze/index.html').read_text())
+  m=json.loads((DIST/'evidence.json').read_text())['competencies']
+  self.assertEqual(len(m),6);self.assertEqual(m[-1]['verification'],'Not demonstrated');self.assertEqual(m[-1]['sources'],[])
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

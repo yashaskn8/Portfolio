@@ -126,6 +126,18 @@ with tempfile.TemporaryDirectory() as tmp:
      expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible()
 
     page.goto(url);page.locator('#focus a[href="/Portfolio/profile/#competencies"]').click();assert page.url.endswith('profile/#competencies');expect(page.locator('#competencies')).to_contain_text('Not demonstrated')
+    for query in ('runtime agent','model integration','planning','memory','context','trajectory','learning goals'):
+     page.goto(url+'evidence/');page.locator('#search').fill(query)
+     expect(page.locator('#search-results li:visible')).to_have_count(1)
+     expect(page.locator('#search-results li:visible a')).to_have_attribute('href','/Portfolio/profile/#competencies')
+    page.locator('#search-results li:visible a').click();assert page.url.endswith('profile/#competencies')
+    expect(page.locator('#competencies .competency-row').first).to_contain_text('Not demonstrated')
+    assert page.locator('#agentic-gaps').bounding_box()['y'] < page.locator('#transferable-patterns').bounding_box()['y']
+    page.locator('a[href="#agentic-gaps"]').click();assert page.url.endswith('#agentic-gaps')
+    expect(page.locator('#agentic-gaps')).to_be_visible()
+    page.locator('#competencies a[href="/Portfolio/repolens/#proposal-vs-proof"]').click();assert page.url.endswith('repolens/#proposal-vs-proof');expect(page.locator('#proposal-vs-proof')).to_be_visible()
+    page.goto(url+'profile/#competencies');page.locator('#competencies a[href="/Portfolio/opsblaze/#workflow-controls"]').click();assert page.url.endswith('opsblaze/#workflow-controls');expect(page.locator('#workflow-controls')).to_contain_text('historical test specifications using stub activities')
+
     page.goto(url);page.locator('#focus a[href="/Portfolio/repolens/#demo"]').click();assert page.url.endswith('repolens/#demo');expect(page.locator('#demo')).to_be_visible()
     page.goto(url+'profile/');expect(page.locator('#contact a',has_text='Connect on LinkedIn')).to_have_attribute('href','https://www.linkedin.com/in/yashas-kn-13b6672a1');assert page.locator('#review-path').bounding_box()['y'] < page.locator('#competencies').bounding_box()['y'];page.locator('#review-path a[href="/Portfolio/opsblaze/#benchmark-insights"]').click();assert page.url.endswith('opsblaze/#benchmark-insights');expect(page.locator('#benchmark-insights')).to_be_visible()
     page.set_viewport_size({'width':390,'height':844});page.goto(url)
@@ -152,7 +164,7 @@ with tempfile.TemporaryDirectory() as tmp:
     sp.evaluate('async()=>{window.finishCopy();await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('')
     sp.locator('[data-copy]').click();sp.evaluate('async()=>{window.failCopy(new Error("simulated rejection"));await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('Clipboard unavailable; select the text and copy.')
     simulated.close()
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':3,'result':'pass'})
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
@@ -182,6 +194,9 @@ with tempfile.TemporaryDirectory() as tmp:
      expect(np.locator('#search-results a[href="/Portfolio/'+path+'"]')).to_be_visible()
     assert 'all topic links' in np.locator('#topic-search noscript').text_content()
     np.locator('#search-results a[href="/Portfolio/opsblaze/#reproducibility"]').click();assert np.url.endswith('opsblaze/#reproducibility')
+    np.goto(url+'profile/#competencies');expect(np.locator('#competencies .competency-row').first).to_contain_text('Not demonstrated')
+    expect(np.get_by_role('heading',name='Evidence still needed (learning goals, not completed work)')).to_be_visible()
+    expect(np.locator('#competencies a[href="/Portfolio/repolens/#proposal-vs-proof"]')).to_be_visible()
     nojs.close();context.close()
  server.shutdown()
 report={'cases':results,'errors':errors}
