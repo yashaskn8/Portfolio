@@ -21,6 +21,7 @@ with tempfile.TemporaryDirectory() as tmp:
  url=f'http://127.0.0.1:{server.server_port}/Portfolio/'
  with sync_playwright() as pw:
   for name in BROWSERS:
+   print(f"Qualifying browser: {name}",file=sys.stderr,flush=True)
    browser_type=getattr(pw,name)
    kwargs={}
    if name=='chromium' and os.environ.get('CHROMIUM_EXECUTABLE'):kwargs={'executable_path':os.environ['CHROMIUM_EXECUTABLE'],'args':['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']}
@@ -89,7 +90,15 @@ with tempfile.TemporaryDirectory() as tmp:
     blocked=browser.new_context(color_scheme='light')
     blocked.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('simulated blocked storage')},configurable:true})")
     bp=blocked.new_page();bp.goto(url);bp.locator('#theme').click();expect(bp.locator('html')).to_have_attribute('data-theme','dark');expect(bp.locator('#theme')).to_have_attribute('aria-label','Switch to light mode');bp.locator('#theme').click();expect(bp.locator('html')).to_have_attribute('data-theme','light');blocked.close()
-    page.goto(url+'repolens/');page.locator('.case-actions .button.primary').focus();page.keyboard.press('Enter');assert page.url.endswith('#demo');page.locator('details summary').first.click();expect(page.locator('details').first).to_have_attribute('open','')
+    page.goto(url+'repolens/');page.locator('.case-actions .button.primary').focus();page.keyboard.press('Enter');assert page.url.endswith('#demo')
+    disclosure=page.locator('details').first; summary=disclosure.locator('summary')
+    try:
+     expect(disclosure).not_to_have_attribute('open','')
+     summary.click();expect(disclosure).to_have_attribute('open','')
+    except Exception:
+     print(f'Native disclosure failed in {name}: {summary.bounding_box()}',file=sys.stderr,flush=True)
+     raise
+    summary.focus();page.keyboard.press('Enter');expect(disclosure).not_to_have_attribute('open','');page.keyboard.press('Enter');expect(disclosure).to_have_attribute('open','')
     # Explicit literal reference values; do not derive expectations with the UI algorithm.
     # Four fixed inputs x two operators x two presentation states = 16 UI configurations.
     # These are checks of the portfolio teaching interaction, not engine test cases.

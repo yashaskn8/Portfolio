@@ -48,3 +48,7 @@
 .repo-reference{margin-top:1rem}
 @media(max-width:760px){.repo-workbench-grid.is-ready{grid-template-columns:minmax(0,1fr)}.repo-workbench .repo-studio{border-inline-start:0;border-top:1px solid var(--rule)}}
 @media(max-width:450px){.repo-workbench .repo-steps{grid-template-columns:minmax(0,1fr)}.repo-output .demo-results{grid-template-columns:minmax(0,1fr)}.repo-output .demo-results>div,.repo-output .demo-results>div:first-child{padding:.5rem 0;border:0;border-top:1px solid var(--rule)}}
+/* Native disclosure targets stay rendered; fragment navigation stabilizes the whole interactive path. */
+#architecture{content-visibility:visible}
+main:has(>:is(#demo,#architecture):target)>:is(#overview,#demo,#problem,#architecture){content-visibility:visible}
+#architecture summary:after{pointer-events:none}
