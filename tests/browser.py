@@ -111,20 +111,29 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#search').fill('not-a-real-term');expect(page.locator('#search-status')).to_contain_text('0 results. Try fewer')
     page.locator('#search').fill('SELECTION    tool');expect(page.locator('#search-results li:visible')).to_have_count(1);expect(page.locator('#search-status')).to_have_text('1 result')
     page.locator('#search-results li:visible a').click();assert page.url.endswith('profile/#competencies');expect(page.locator('.competency-row')).to_have_count(6)
-    page.goto(url+'evidence/');expect(page.locator('#search-status')).to_have_text('14 results')
+    page.goto(url+'evidence/');expect(page.locator('#search-status')).to_have_text('18 results')
     page.locator('#search').fill('telemetry PostgreSQL');expect(page.locator('#search-results li:visible')).to_have_count(1)
     page.locator('#search').fill('functional   correctness');expect(page.locator('#search-results li:visible')).to_have_count(1)
     page.locator('#search').fill('recount');expect(page.locator('#search-results li:visible a')).to_have_attribute('href','/Portfolio/opsblaze/#reproducibility')
-    page.locator('#search-clear').focus();page.keyboard.press('Enter');expect(page.locator('#search')).to_be_focused();expect(page.locator('#search-status')).to_have_text('14 results');expect(page.locator('#search-results li:visible')).to_have_count(14)
+    page.locator('#search-clear').focus();page.keyboard.press('Enter');expect(page.locator('#search')).to_be_focused();expect(page.locator('#search-status')).to_have_text('18 results');expect(page.locator('#search-results li:visible')).to_have_count(18)
+    for query,path,heading in [('authorship','evidence/#claim-register','Claims and evidence boundaries'),('source map','evidence/#source-map','Public architecture source map'),('privacy','privacy/','Privacy'),('accessibility','accessibility/','Accessibility')]:
+     page.goto(url+'evidence/')
+     page.locator('#search').fill(query)
+     expect(page.locator('#search-results li:visible')).to_have_count(1)
+     expect(page.locator('#search-results li:visible a')).to_have_attribute('href','/Portfolio/'+path)
+     page.locator('#search-results li:visible a').click()
+     assert page.url.endswith(path)
+     expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible()
+
     page.goto(url);page.locator('#focus a[href="/Portfolio/profile/#competencies"]').click();assert page.url.endswith('profile/#competencies');expect(page.locator('#competencies')).to_contain_text('Not demonstrated')
     page.goto(url);page.locator('#focus a[href="/Portfolio/repolens/#demo"]').click();assert page.url.endswith('repolens/#demo');expect(page.locator('#demo')).to_be_visible()
-    page.goto(url+'profile/');page.locator('#review-path a[href="/Portfolio/opsblaze/#benchmark-insights"]').click();assert page.url.endswith('opsblaze/#benchmark-insights');expect(page.locator('#benchmark-insights')).to_be_visible()
+    page.goto(url+'profile/');expect(page.locator('#contact a',has_text='Connect on LinkedIn')).to_have_attribute('href','https://www.linkedin.com/in/yashas-kn-13b6672a1');assert page.locator('#review-path').bounding_box()['y'] < page.locator('#competencies').bounding_box()['y'];page.locator('#review-path a[href="/Portfolio/opsblaze/#benchmark-insights"]').click();assert page.url.endswith('opsblaze/#benchmark-insights');expect(page.locator('#benchmark-insights')).to_be_visible()
     page.set_viewport_size({'width':390,'height':844});page.goto(url)
     expect(page.locator('.hero-main')).to_contain_text('YASHAS K N')
     expect(page.locator('.hero-brief')).to_contain_text('OpsBlaze')
     for el in page.locator('.hero-brief h2').all():
      box=el.bounding_box();assert box and box['y']+box['height']<=844,(name,'project heading below first fold',box)
-    page.locator('.hero-brief a').first.click();expect(page.locator('h1')).to_have_text('RepoLens')
+    page.locator('.hero-brief a').first.click();assert page.url.endswith('repolens/#demo');expect(page.locator('h1')).to_have_text('RepoLens');expect(page.locator('#demo')).to_be_visible()
     if name=='chromium':
      context.grant_permissions(['clipboard-read','clipboard-write'],origin=url.split('/Portfolio/')[0])
      page.goto(url+'opsblaze/');page.locator('#toy-missing').check();page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
@@ -143,7 +152,7 @@ with tempfile.TemporaryDirectory() as tmp:
     sp.evaluate('async()=>{window.finishCopy();await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('')
     sp.locator('[data-copy]').click();sp.evaluate('async()=>{window.failCopy(new Error("simulated rejection"));await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('Clipboard unavailable; select the text and copy.')
     simulated.close()
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':3,'result':'pass'})
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':3,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
@@ -168,7 +177,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'fixed example is shown' in np.locator('#demo noscript').text_content()
     np.goto(url+'opsblaze/');expect(np.locator('#filter')).not_to_be_visible();expect(np.locator('#benchmarks tbody tr:visible')).to_have_count(7);expect(np.locator('#toy-observation')).to_be_visible();expect(np.locator('#toy-missing')).not_to_be_visible()
     assert 'All seven measurements' in np.locator('#benchmarks noscript').text_content()
-    np.goto(url+'evidence/');expect(np.locator('#search-controls')).not_to_be_visible();expect(np.locator('#search-results li:visible')).to_have_count(14)
+    np.goto(url+'evidence/');expect(np.locator('#search-controls')).not_to_be_visible();expect(np.locator('#search-results li:visible')).to_have_count(18)
+    for path in ('evidence/#claim-register','evidence/#source-map','privacy/','accessibility/'):
+     expect(np.locator('#search-results a[href="/Portfolio/'+path+'"]')).to_be_visible()
     assert 'all topic links' in np.locator('#topic-search noscript').text_content()
     np.locator('#search-results a[href="/Portfolio/opsblaze/#reproducibility"]').click();assert np.url.endswith('opsblaze/#reproducibility')
     nojs.close();context.close()

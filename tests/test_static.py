@@ -140,7 +140,7 @@ class Qualification(unittest.TestCase):
   self.assertLess(repo.index('The browser models four fixed'),repo.index('id="toy-operator-code"'))
  def test_hour5_interaction_fallback(self):
   e=(DIST/'evidence/index.html').read_text()
-  self.assertEqual(e.count('data-search='),14)
+  self.assertEqual(e.count('data-search='),18)
   self.assertIn('id="search-clear"',e);self.assertIn('all topic links are available',e)
   o=(DIST/'opsblaze/index.html').read_text();r=(DIST/'repolens/index.html').read_text()
   self.assertIn('Copy shown observations',o);self.assertIn('Copy Python snippet',r)
@@ -217,6 +217,16 @@ class Qualification(unittest.TestCase):
   privacy=(DIST/'privacy/index.html').read_text()
   self.assertIn('logs and stores visitor IP addresses',privacy)
   self.assertIn('does not submit their inputs',privacy)
+ def test_hour9_recruiter_review_and_discovery(self):
+  home=(DIST/'index.html').read_text();profile=(DIST/'profile/index.html').read_text()
+  self.assertIn('href="/Portfolio/repolens/#demo">Try public example',home)
+  self.assertLess(profile.index('id="review-path"'),profile.index('id="competencies"'))
+  self.assertIn('Connect on LinkedIn',profile);self.assertIn('View GitHub',profile)
+  e=self.pages[DIST/'evidence/index.html']
+  result_links={a.get('href') for tag,a in e.elements if tag=='a'}
+  for path in ('/Portfolio/evidence/#claim-register','/Portfolio/evidence/#source-map','/Portfolio/privacy/','/Portfolio/accessibility/'):
+   self.assertIn(path,result_links)
+  self.assertIn('published candidate ranked the labeled component first in 9/43 cases (34 misses)',(DIST/'opsblaze/index.html').read_text())
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
