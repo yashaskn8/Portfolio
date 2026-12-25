@@ -360,6 +360,10 @@ class Qualification(unittest.TestCase):
   self.assertIn('/Portfolio/writing.css',html)
   for p in DIST.rglob('*.html'):
    if p!=DIST/'writing/index.html':self.assertNotIn('/Portfolio/writing.css',p.read_text())
+ def test_nojs_native_disclosure_full_render(self):
+  p=(DIST/'repolens/index.html').read_text()
+  self.assertIn('<noscript><style>main>.section{content-visibility:visible}</style></noscript>',p)
+  self.assertNotIn('<noscript><style>main>.section{content-visibility:visible}</style></noscript>',(DIST/'index.html').read_text())
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

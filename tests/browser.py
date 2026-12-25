@@ -327,7 +327,12 @@ with tempfile.TemporaryDirectory() as tmp:
        page.screenshot(path=str(out/f'{route.strip("/") or "home"}-{width}.png'),full_page=True)
        page.locator('#theme').click();page.screenshot(path=str(out/f'{route.strip("/") or "home"}-{width}-dark.png'),full_page=True)
     nojs=browser.new_context(java_script_enabled=False)
-    np=nojs.new_page();np.goto(url+'repolens/');expect(np.locator('h1')).to_have_text('RepoLens');np.locator('details summary').first.click();expect(np.locator('details').first).to_have_attribute('open','')
+    np=nojs.new_page();np.goto(url+'repolens/');expect(np.locator('h1')).to_have_text('RepoLens');nojs_detail=np.locator('details').first;nojs_summary=nojs_detail.locator('summary')
+    try:
+     expect(nojs_detail).not_to_have_attribute('open','');nojs_summary.click();expect(nojs_detail).to_have_attribute('open','')
+    except Exception:
+     print(f'No-JS native disclosure failed in {name}: {nojs_summary.bounding_box()}',file=sys.stderr,flush=True);raise
+    nojs_summary.focus();np.keyboard.press('Enter');expect(nojs_detail).not_to_have_attribute('open','');np.keyboard.press('Enter');expect(nojs_detail).to_have_attribute('open','')
     assert not np.locator('#theme').is_visible()
     expect(np.locator('#toy-input')).not_to_be_visible();expect(np.locator('[data-copy]')).not_to_be_visible();expect(np.locator('#toy-reference tbody tr')).to_have_count(4);expect(np.locator('#toy-verdict')).to_have_text('Mismatch')
     assert 'fixed example is shown' in np.locator('#demo noscript').text_content()
