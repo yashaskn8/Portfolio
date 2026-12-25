@@ -61,6 +61,26 @@ with tempfile.TemporaryDirectory() as tmp:
     page.goto(url);page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused()
     page.locator('#theme').click();theme=page.evaluate('document.documentElement.dataset.theme')
     assert theme in ('light','dark');page.reload();assert page.evaluate('document.documentElement.dataset.theme')==theme
+    # A real same-origin peer tab must reflect the saved preference without reload.
+    shared=browser.new_context(color_scheme='light')
+    first=shared.new_page();peer=shared.new_page();first.goto(url);peer.goto(url+'opsblaze/')
+    expect(first.locator('#theme')).to_have_attribute('aria-label','Switch to dark mode')
+    expect(peer.locator('#theme')).to_have_attribute('aria-label','Switch to dark mode')
+    first.locator('#theme').click()
+    expect(peer.locator('html')).to_have_attribute('data-theme','dark');expect(peer.locator('#theme')).to_have_attribute('aria-label','Switch to light mode')
+    peer.locator('#theme').click()
+    expect(first.locator('html')).to_have_attribute('data-theme','light');expect(first.locator('#theme')).to_have_attribute('aria-label','Switch to dark mode')
+    first.locator('#theme').click();expect(peer.locator('html')).to_have_attribute('data-theme','dark')
+    peer.evaluate("window.__unrelatedStorageSeen=false;window.addEventListener('storage',e=>{if(e.key==='unrelated-test-key'){window.__unrelatedStorageSeen=true}})")
+    first.evaluate("localStorage.setItem('unrelated-test-key','light')")
+    peer.wait_for_function("window.__unrelatedStorageSeen===true")
+    expect(peer.locator('html')).to_have_attribute('data-theme','dark')
+    first.evaluate("localStorage.removeItem('portfolio-theme')")
+    expect(peer.locator('html')).not_to_have_attribute('data-theme','dark');expect(peer.locator('#theme')).to_have_attribute('aria-label','Switch to dark mode')
+    shared.close()
+    blocked=browser.new_context(color_scheme='light')
+    blocked.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('simulated blocked storage')},configurable:true})")
+    bp=blocked.new_page();bp.goto(url);bp.locator('#theme').click();expect(bp.locator('html')).to_have_attribute('data-theme','dark');expect(bp.locator('#theme')).to_have_attribute('aria-label','Switch to light mode');bp.locator('#theme').click();expect(bp.locator('html')).to_have_attribute('data-theme','light');blocked.close()
     page.goto(url+'repolens/');page.locator('.case-actions .button.primary').focus();page.keyboard.press('Enter');assert page.url.endswith('#demo');page.locator('details summary').first.click();expect(page.locator('details').first).to_have_attribute('open','')
     # Explicit literal reference values; do not derive expectations with the UI algorithm.
     # Four fixed inputs x two operators x two presentation states = 16 UI configurations.
@@ -114,6 +134,32 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#filter').select_option('all');expect(page.locator('tbody tr:visible')).to_have_count(7)
     expect(page.locator('#benchmarks tbody tr',has_text='Incumbent top-1').locator('.measurement-source')).to_have_text('Published aggregate')
     page.locator('nav[aria-label="Case study sections"] a[href="#reproducibility"]').click();assert page.url.endswith('#reproducibility');expect(page.locator('#reproducibility')).to_contain_text('supplied incident/injection time');expect(page.locator('#reproducibility a[href*="a38ff19d79e7851984c0505900c34e638d835c39"]')).to_be_visible()
+    # Normal cross-document history traversal: compare derived views with actual restored controls,
+    # not an assumption that every browser persists form state.
+    history=browser.new_context(viewport={'width':390,'height':844})
+    hp=history.new_page()
+    hp.goto(url+'repolens/');hp.locator('#toy-input').select_option('negative');hp.locator('#toy-operator').select_option('true');hp.locator('#toy-contract').check()
+    expect(hp.locator('#toy-verdict')).to_have_text('Unknown');expect(hp.locator('#toy-observed')).to_have_text('-2.5')
+    hp.goto(url+'opsblaze/');hp.locator('#toy-missing').check();expect(hp.locator('#toy-observation')).not_to_be_visible()
+    hp.go_back(wait_until='load')
+    expected_values={'odd':('2','2.5'),'even':('3','3'),'negative':('-3','-2.5'),'zero':('0','0')}
+    key=hp.locator('#toy-input').input_value();op=hp.locator('#toy-operator').input_value();withheld=hp.locator('#toy-contract').is_checked()
+    floor,mean=expected_values[key];observed=floor if op=='floor' else mean
+    expect(hp.locator('#toy-observed')).to_have_text(observed);expect(hp.locator('#toy-operator-code')).to_have_text('//' if op=='floor' else '/')
+    expect(hp.locator('#toy-expected')).to_have_text('Not provided' if withheld else mean)
+    expect(hp.locator('#toy-verdict')).to_have_text('Unknown' if withheld else 'Agrees on this input' if observed==mean else 'Mismatch')
+    if withheld:expect(hp.locator('#toy-reference')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('without a behavior contract')
+    else:expect(hp.locator('#toy-reference')).to_be_visible()
+    repo_history_state={'input':key,'operator':op,'withheld':withheld,'observed':observed}
+    hp.go_forward(wait_until='load');hidden=hp.locator('#toy-missing').is_checked()
+    if hidden:
+     expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Dependency observation missing')
+    else:
+     expect(hp.locator('#toy-observation')).to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Database error precedes')
+    hp.goto(url);hp.go_back(wait_until='load');hidden_back=hp.locator('#toy-missing').is_checked()
+    if hidden_back:expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Dependency observation missing')
+    else:expect(hp.locator('#toy-observation')).to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Database error precedes')
+    history.close()
     page.goto(url+'evidence/');expect(page.locator('#claim-register .competency-row')).to_have_count(5)
     expect(page.locator('#claim-public-ui')).to_contain_text('16 finite UI configurations')
     ev=page.request.get(url+'evidence.json');assert ev.ok
@@ -176,7 +222,7 @@ with tempfile.TemporaryDirectory() as tmp:
     sp.evaluate('async()=>{window.finishCopy();await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('')
     sp.locator('[data-copy]').click();sp.evaluate('async()=>{window.failCopy(new Error("simulated rejection"));await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('Clipboard unavailable; select the text and copy.')
     simulated.close()
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'result':'pass'})
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):

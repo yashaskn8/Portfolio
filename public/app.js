@@ -5,11 +5,14 @@ const theme=document.getElementById('theme');
 if(theme && typeof matchMedia==='function'){
  try{
   const media=matchMedia('(prefers-color-scheme: dark)');
-  try{const t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch{}
+  const readSaved=()=>{try{const t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}catch{}};
+  readSaved();
   const current=()=>document.documentElement.dataset.theme || (media.matches?'dark':'light');
   const sync=()=>{theme.style.visibility="visible";theme.textContent=current()==='dark'?'Light mode':'Dark mode';theme.setAttribute('aria-label',current()==='dark'?'Switch to light mode':'Switch to dark mode')};
   theme.addEventListener('click',()=>{const next=current()==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('portfolio-theme',next)}catch{}sync()});
   if(typeof media.addEventListener==='function')media.addEventListener('change',sync);
+  window.addEventListener('storage',e=>{try{if(e.storageArea===localStorage&&(e.key==='portfolio-theme'||e.key===null)){readSaved();sync()}}catch{}});
+  window.addEventListener('pageshow',e=>{if(e.persisted){readSaved();sync()}});
   sync();reveal(theme);
  }catch{/* Static content remains available; leave unsupported theme control hidden. */}
 }
@@ -47,12 +50,14 @@ if(toy){
  document.getElementById('toy-verdict').textContent=verdict;
  document.getElementById('toy-output').textContent=withheld.checked?'UNKNOWN — without a behavior contract, an output alone establishes no defect.':`Inputs ${a}, ${b}: expected ${expected}; toy output ${actual}. `+(actual===expected?'Agrees on this input; no universal proof.':'Mismatch; inspect the selected division operation.');
  };
- [toy,operator,withheld].forEach(el=>{el.addEventListener('change',update);reveal(el.closest('.js-only'))});update();
+ [toy,operator,withheld].forEach(el=>{el.addEventListener('change',update);reveal(el.closest('.js-only'))});
+ // History traversal may restore form values after pageshow; derive from the restored controls.
+ window.addEventListener('pageshow',()=>{setTimeout(update,0)});update();
 }
 const missing=document.getElementById('toy-missing');
 if(missing){
  const update=()=>{clearCopy();document.getElementById('toy-observation').hidden=missing.checked;document.getElementById('toy-output').textContent=missing.checked?'Dependency observation missing. Upstream latency alone does not resolve origin; preserve uncertainty.':'Database error precedes propagated latency. It is a plausible contributor; verify dependency signals and alternative hypotheses.'};
- missing.addEventListener('change',update);update();document.querySelectorAll('#demo .js-only:not([data-copy])').forEach(reveal);
+ missing.addEventListener('change',update);window.addEventListener('pageshow',()=>{setTimeout(update,0)});update();document.querySelectorAll('#demo .js-only:not([data-copy])').forEach(reveal);
 }
 for(const b of document.querySelectorAll('[data-copy]')){
  b.addEventListener('click',async()=>{
