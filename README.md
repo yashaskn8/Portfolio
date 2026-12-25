@@ -14,8 +14,29 @@ ln -s ../dist .preview/Portfolio
 python -m http.server 8000 --directory .preview
 ```
 Open http://localhost:8000/Portfolio/. Windows users can instead copy the dist directory to a Portfolio directory under a new preview folder.
-## Optional browser qualification
-Install a compatible Playwright test runner and its browser distributions, then run `python tests/browser.py` after building. Set `BROWSERS=chromium` to narrow the scope; set `AXE_JS` to a local axe-core distribution and `SCREENSHOTS` to an output directory. Browser tests do not establish field performance or WCAG conformance.
+## Reproduce website qualification
+CI uses Python 3.12 and Node 24 with pinned Playwright and npm dependencies. From the portfolio root, install the QA tools (not website runtime dependencies):
+```sh
+python -m pip install -r qa/requirements.txt
+python -m playwright install chromium firefox webkit
+npm ci --prefix qa --ignore-scripts --no-fund --no-audit
+python build.py
+python tests/test_static.py
+node --check dist/app.js
+python scripts/check_asset_budget.py
+```
+Linux CI uses `python -m playwright install --with-deps chromium firefox webkit` to provide system libraries. Run the installed browser tests with axe enabled (POSIX shell):
+```sh
+AXE_JS="$PWD/qa/node_modules/axe-core/axe.min.js" python tests/browser.py
+python tests/accessibility_modes.py
+```
+In Windows PowerShell, use `$env:AXE_JS = (Resolve-Path qa/node_modules/axe-core/axe.min.js).Path` before `python tests/browser.py`. These are the documented commands, not a claim of a fresh Windows run. Set `BROWSERS=chromium` to narrow browser coverage and `SCREENSHOTS` to save screenshots. The hosted workflow audits six routes with Lighthouse; browser checks include no-JS fallback, text spacing, CSS font-size enlargement, reduced motion and keyboard focus. They do not establish field performance, actual browser zoom, full WCAG conformance or project engine behavior.
+## Offline public candidate arithmetic
+Download the raw pinned [report](https://github.com/yashaskn8/OpsBlaze/blob/670e37c980a37fac04af9eb77176ce68884c6e55/docs/engineering/TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json) and [manifest](https://github.com/yashaskn8/OpsBlaze/blob/670e37c980a37fac04af9eb77176ce68884c6e55/docs/engineering/TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json) as files, not HTML previews, then run:
+```sh
+python scripts/recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json
+```
+This checks byte identities, counts candidate ranks, reconciles declared partitions, reported extraction counts and candidate summary arithmetic. It neither executes either engine nor fetches the original dataset. Incumbent per-case ranks, independent holdout custody, completeness of the original dataset, autonomous incident detection and production results are not verified.
 ## Content maintenance
 Edit `build.py` for site content; `public/` for CSS, JS and original graphics. Update public evidence only after checking immutable sources. Do not copy private RepoLens source, private metrics, personal resumes or unverified credentials into the repository. Technical notes are unpublished, not peer-reviewed papers.
 ## Deployment

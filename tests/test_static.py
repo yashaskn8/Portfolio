@@ -242,6 +242,47 @@ class Qualification(unittest.TestCase):
   self.assertIn('historical test specifications using stub activities',(DIST/'opsblaze/index.html').read_text())
   m=json.loads((DIST/'evidence.json').read_text())['competencies']
   self.assertEqual(len(m),6);self.assertEqual(m[-1]['verification'],'Not demonstrated');self.assertEqual(m[-1]['sources'],[])
+ def test_hour11_recount_semantics(self):
+  import runpy, copy
+  check=runpy.run_path(str(ROOT/'scripts/recount_published_ranks.py'))
+  # Synthetic, independently specified arithmetic; not published cases.
+  rows=[dict(case_id='a',system='One',date='d1',fault='f1',rank=1,candidate_count=6,in_candidates=True),
+        dict(case_id='b',system='One',date='d2',fault='f2',rank=4,candidate_count=6,in_candidates=True),
+        dict(case_id='c',system='Two',date='d3',fault='f1',rank=2,candidate_count=6,in_candidates=True),
+        dict(case_id='d',system='Two',date='d3',fault='f2',rank=6,candidate_count=6,in_candidates=True)]
+  m=dict(total_preregistered_cases=4,preregistered_partitions=[dict(system='One',dates=['d1','d2'],expected_cases=2),dict(system='Two',dates=['d3'],expected_cases=2)])
+  one=dict(cases=2,top1_hits=1,top1=.5,top3=.5,mrr=.625)
+  two=dict(cases=2,top1_hits=0,top1=0.,top3=.5,mrr=.3333)
+  f1=dict(cases=2,top1_hits=1,top1=.5,top3=1.,mrr=.75)
+  f2=dict(cases=2,top1_hits=0,top1=0.,top3=0.,mrr=.2083)
+  report=dict(per_case_candidate_details=rows,provenance={'One/d1':{'cases_extracted':1},'One/d2':{'cases_extracted':1},'Two/d3':{'cases_extracted':2}},results_by_algorithm={check['CANDIDATE']:dict(cases=4,top1_hits=1,top3_hits=2,top1=.25,top3=.5,top5=.75,mrr=.4792,by_system={'One':one,'Two':two},by_fault={'f1':f1,'f2':f2})})
+  result=check['summarize'](report,m)
+  self.assertEqual((result['candidate_unique_rows'],result['top1'],result['top3'],result['top5'],result['first_rank_misses'],result['outside_top5']),(4,1,2,3,3,1))
+  self.assertAlmostEqual(result['mean_reciprocal_rank'],23/48)
+  self.assertEqual(result['partitions'],{'One/d1':1,'One/d2':1,'Two/d3':2})
+  self.assertEqual(result['by_system']['Two']['top5'],1);self.assertEqual(result['by_fault']['f2']['top1'],0)
+  def reject(label, change):
+   r,mm=copy.deepcopy(report),copy.deepcopy(m);change(r,mm)
+   with self.subTest(control=label),self.assertRaises(ValueError):check['summarize'](r,mm)
+  for rank in (0,-1,True,1.5,'1',7):
+   reject('bad rank '+repr(rank),lambda r,mm: r['per_case_candidate_details'][0].update(rank=rank))
+  reject('duplicate',lambda r,mm:r['per_case_candidate_details'][1].update(case_id='a'))
+  reject('missing row',lambda r,mm:r['per_case_candidate_details'].pop())
+  reject('missing candidate',lambda r,mm:r['per_case_candidate_details'][0].update(in_candidates=False))
+  reject('wrong date',lambda r,mm:r['per_case_candidate_details'][0].update(date='other'))
+  reject('wrong system count',lambda r,mm:mm['preregistered_partitions'][0].update(expected_cases=3))
+  reject('wrong extraction count',lambda r,mm:r['provenance']['One/d1'].update(cases_extracted=2))
+  reject('incorrect group count',lambda r,mm:r['results_by_algorithm'][check['CANDIDATE']]['by_system']['One'].update(top1_hits=2))
+  reject('incorrect aggregate rate',lambda r,mm:r['results_by_algorithm'][check['CANDIDATE']].update(top5=.5))
+  reject('unexpected partition',lambda r,mm:r['provenance'].update(extra={'cases_extracted':0}))
+ def test_hour11_pinned_digest_controls(self):
+  import hashlib,runpy,unittest.mock
+  check=runpy.run_path(str(ROOT/'scripts/recount_published_ranks.py'))
+  manifest=b'{}';report=b'{"manifest_sha256":"wrong"}'
+  with unittest.mock.patch.dict(check['recount'].__globals__,{'REPORT':hashlib.sha256(report).hexdigest(),'MANIFEST':hashlib.sha256(manifest).hexdigest()}):
+   for rr,mm in ((report+b' ',manifest),(report,manifest+b' ')):
+    with self.assertRaisesRegex(ValueError,'pinned artifact'):check['recount'](rr,mm)
+   with self.assertRaisesRegex(ValueError,'Manifest receipt mismatch'):check['recount'](report,manifest)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
