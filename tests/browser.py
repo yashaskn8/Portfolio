@@ -155,7 +155,12 @@ with tempfile.TemporaryDirectory() as tmp:
     # not an assumption that every browser persists form state.
     history=browser.new_context(viewport={'width':390,'height':844})
     hp=history.new_page()
-    hp.goto(url+'repolens/');hp.locator('#toy-input').select_option('negative');hp.locator('#toy-operator').select_option('true');hp.locator('#toy-contract').check()
+    hp.goto(url+'repolens/');hp.locator('#toy-input').select_option('negative');hp.locator('#toy-operator').select_option('true')
+    try:
+     hp.locator('#toy-contract').check();expect(hp.locator('#toy-contract')).to_be_checked()
+    except Exception:
+     probe=hp.locator('#toy-contract').evaluate('''e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{checked:e.checked,rect:[r.x,r.y,r.width,r.height],viewport:[innerWidth,innerHeight],scroll:scrollY,hit:hit?.tagName,hitId:hit?.id,hitLabel:hit?.closest('label')?.textContent}}''')
+     print(f'Native contract checkbox failed in {name}: {probe}',file=sys.stderr,flush=True);raise
     expect(hp.locator('#toy-verdict')).to_have_text('Unknown');expect(hp.locator('#toy-observed')).to_have_text('-2.5')
     hp.goto(url+'opsblaze/');hp.locator('#toy-missing').check();expect(hp.locator('#toy-observation')).not_to_be_visible()
     hp.go_back(wait_until='load')
@@ -177,6 +182,9 @@ with tempfile.TemporaryDirectory() as tmp:
     if hidden_back:expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Dependency observation missing')
     else:expect(hp.locator('#toy-observation')).to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Database error precedes')
     history.close()
+    native_checkbox=browser.new_context(viewport={'width':390,'height':844});native_page=native_checkbox.new_page();native_page.goto(url+'repolens/')
+    native_page.locator('.contract-choice span').click();expect(native_page.locator('#toy-contract')).to_be_checked();expect(native_page.locator('#toy-verdict')).to_have_text('Unknown')
+    native_page.locator('#toy-contract').focus();native_page.keyboard.press('Space');expect(native_page.locator('#toy-contract')).not_to_be_checked();expect(native_page.locator('#toy-verdict')).to_have_text('Mismatch');native_checkbox.close()
     page.goto(url+'evidence/');expect(page.locator('#claim-register .competency-row')).to_have_count(5)
     expect(page.locator('#claim-public-ui')).to_contain_text('16 finite UI configurations')
     ev=page.request.get(url+'evidence.json');assert ev.ok

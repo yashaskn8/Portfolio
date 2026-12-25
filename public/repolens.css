@@ -22,7 +22,7 @@
 @media(max-width:420px){.repo-steps,.repo-architecture{grid-template-columns:minmax(0,1fr)}.repo-steps label{min-height:44px}.repo-inspector{min-height:0}}
 
 /* Unified genuine product workbench: native controls + actual fixed state. */
-.repo-workbench{border:1px solid var(--line);border-radius:1.1rem;background:var(--surface);overflow:clip;margin:1.5rem 0;box-shadow:0 16px 40px #00000012}
+.repo-workbench{border:1px solid var(--line);border-radius:1.1rem;background:var(--surface);margin:1.5rem 0;box-shadow:0 16px 40px #00000012;contain:layout}
 .repo-toolbar{padding:1.25rem clamp(.9rem,2vw,1.7rem);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-bottom:1px solid var(--rule)}
 .repo-toolbar .eyebrow{margin:0 0 .4rem}.repo-toolbar strong{font-size:clamp(1.1rem,2.1vw,1.65rem);letter-spacing:-.03em}
 .repo-workbench-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
@@ -31,7 +31,7 @@
 .repo-editor .demo-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;margin:0 0 1.25rem}
 .repo-editor .demo-controls label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;font-size:.9rem}
 .repo-editor .demo-controls select{width:min(100%,13rem);min-width:0}
-.repo-editor .demo-controls label.contract-choice{justify-content:flex-start;border-top:1px solid var(--rule);padding-top:.75rem}
+.repo-editor .demo-controls label.contract-choice{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;min-height:44px;gap:.5rem;cursor:pointer;border-top:1px solid var(--rule);padding-top:.75rem}.repo-editor .contract-choice input{inline-size:24px;block-size:24px;min-height:24px;margin:0;appearance:auto}
 .repo-code{padding:1rem;background:var(--bg);border-radius:.6rem;min-width:0}
 .repo-code pre{background:transparent;border:0;padding:0;margin:.5rem 0 1rem;line-height:1.8}
 .repo-code [data-copy]{font-size:.83rem}.repo-editor>p:last-child{font-size:.85rem;color:var(--muted);margin-top:.75rem}
@@ -46,9 +46,11 @@
 .repo-output dd{font-size:clamp(1.25rem,3vw,2.3rem);font-weight:700;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
 .repo-output dt{font-size:.8rem;color:var(--muted)}
 .repo-reference{margin-top:1rem}
-@media(max-width:760px){.repo-workbench-grid.is-ready{grid-template-columns:minmax(0,1fr)}.repo-workbench .repo-studio{border-inline-start:0;border-top:1px solid var(--rule)}}
-@media(max-width:450px){.repo-workbench .repo-steps{grid-template-columns:minmax(0,1fr)}.repo-output .demo-results{grid-template-columns:minmax(0,1fr)}.repo-output .demo-results>div,.repo-output .demo-results>div:first-child{padding:.5rem 0;border:0;border-top:1px solid var(--rule)}}
-/* Native disclosure targets stay rendered; fragment navigation stabilizes the whole interactive path. */
-#architecture{content-visibility:visible}
-main:has(>:is(#demo,#architecture):target)>:is(#overview,#demo,#problem,#architecture){content-visibility:visible}
+@media(max-width:760px){.repo-workbench-grid.is-ready{display:block}.repo-workbench .repo-studio{border-inline-start:0;border-top:1px solid var(--rule)}}
+@media(max-width:450px){.repo-workbench .repo-steps{display:flex;flex-direction:column}.repo-output .demo-results{display:block}.repo-output .demo-results>div,.repo-output .demo-results>div:first-child{padding:.5rem 0;border:0;border-top:1px solid var(--rule)}}
+/* Keep the interactive prefix laid out before scroll and native control focus. */
+#overview,#demo,#architecture{content-visibility:visible}
+main:has(>:is(#demo,#architecture):target)>#problem{content-visibility:visible}
 #architecture summary:after{pointer-events:none}
+
+#overview .overview-grid .card{padding:.6rem 0;border:0;border-top:1px solid var(--rule);background:none;border-radius:0}
