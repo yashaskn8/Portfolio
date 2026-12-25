@@ -283,6 +283,21 @@ class Qualification(unittest.TestCase):
    for rr,mm in ((report+b' ',manifest),(report,manifest+b' ')):
     with self.assertRaisesRegex(ValueError,'pinned artifact'):check['recount'](rr,mm)
    with self.assertRaisesRegex(ValueError,'Manifest receipt mismatch'):check['recount'](report,manifest)
+ def test_hour11_public_methodology_scope(self):
+  html=(DIST/'opsblaze/index.html').read_text()
+  incumbent=html.split('Incumbent top-1</span>',1)[1].split('</tr>',1)[0]
+  self.assertIn('Published aggregate',incumbent);self.assertNotIn('Published case ranks',incumbent)
+  self.assertIn('supplied incident/injection time',html);self.assertIn('not independent incident detection, onset discovery or time-to-diagnosis',html)
+  self.assertIn('do not establish original dataset completeness',html)
+  import hashlib
+  receipt=json.loads((DIST/'evidence.json').read_text())['opsblaze']['published_row_receipt']
+  self.assertIn('/blob/a38ff19d79e7851984c0505900c34e638d835c39/',receipt['recount_source'])
+  self.assertEqual(receipt['extended_check']['checker_sha256'],hashlib.sha256((ROOT/'scripts/recount_published_ranks.py').read_bytes()).hexdigest())
+  c=receipt['extended_check'];self.assertEqual(sum(c['partitions'].values()),43)
+  self.assertEqual([c['candidate_by_system'][x]['top1'] for x in ['Bank','Telecom']],[7,2])
+  self.assertEqual(sum(x['cases'] for x in c['candidate_network_fault_groups'].values()),10)
+  self.assertEqual(sum(x['top1'] for x in c['candidate_network_fault_groups'].values()),0)
+  self.assertIn('pinned website qualification instructions',(DIST/'repolens/index.html').read_text())
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

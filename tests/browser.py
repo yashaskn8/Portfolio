@@ -102,6 +102,8 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#filter').select_option('integration');expect(page.locator('tbody tr:visible')).to_have_count(1);expect(page.locator('#filter-status')).to_have_text('1 measurement shown')
     page.locator('#filter').select_option('ranking');expect(page.locator('tbody tr:visible')).to_have_count(6)
     page.locator('#filter').select_option('all');expect(page.locator('tbody tr:visible')).to_have_count(7)
+    expect(page.locator('#benchmarks tbody tr',has_text='Incumbent top-1').locator('.measurement-source')).to_have_text('Published aggregate')
+    page.locator('nav[aria-label="Case study sections"] a[href="#reproducibility"]').click();assert page.url.endswith('#reproducibility');expect(page.locator('#reproducibility')).to_contain_text('supplied incident/injection time');expect(page.locator('#reproducibility a[href*="a38ff19d79e7851984c0505900c34e638d835c39"]')).to_be_visible()
     page.goto(url+'evidence/');expect(page.locator('#claim-register .competency-row')).to_have_count(5)
     expect(page.locator('#claim-public-ui')).to_contain_text('16 finite UI configurations')
     ev=page.request.get(url+'evidence.json');assert ev.ok
