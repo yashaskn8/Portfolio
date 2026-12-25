@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ROUTES=['','repolens/','opsblaze/','writing/','evidence/','profile/','privacy/','accessibility/','404.html']
 WIDTHS=[320,375,390,768,1024,1440,1920]
 BROWSERS=os.environ.get('BROWSERS','chromium,firefox,webkit').split(',')
+RECOUNT_COMMAND='python recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json'
 results=[];errors=[]
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -47,6 +48,10 @@ with tempfile.TemporaryDirectory() as tmp:
         expect(region.locator('.measurement-source a')).to_have_count(7)
         assert region.evaluate('(e)=>[...e.querySelectorAll(".measurement-source a")].every(a=>{const r=a.getBoundingClientRect(),b=e.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1})')
         expect(region.locator('.bar')).to_have_count(4)
+        command=page.locator('#recount-command')
+        assert command.locator('code').text_content()==RECOUNT_COMMAND
+        assert command.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),(name,width,'command overflow')
+        assert command.locator('code').evaluate('(e)=>{const r=document.createRange();r.selectNodeContents(e);return r.toString()}')==RECOUNT_COMMAND
         if width in (320,390):
          for scope,num in [('ranking',6),('integration',1),('all',7)]:
           page.locator('#filter').select_option(scope);expect(region.locator('tbody tr:visible')).to_have_count(num)
@@ -98,6 +103,11 @@ with tempfile.TemporaryDirectory() as tmp:
     page.goto(url+'opsblaze/');expect(page.locator('#toy-observation')).to_be_visible();expect(page.locator('#filter-status')).to_have_text('7 measurements shown')
     page.locator('#toy-missing').check();expect(page.locator('#toy-output')).to_contain_text('Dependency observation missing');expect(page.locator('#toy-observation')).not_to_be_visible();assert 'database connection error' not in page.locator('#demo pre').inner_text()
     page.locator('#toy-missing').uncheck();expect(page.locator('#toy-observation')).to_be_visible()
+    page.set_viewport_size({'width':390,'height':844})
+    for fragment in ('workflow-controls','benchmark-insights','reproducibility'):
+     page.locator(f'.case-index a[href="#{fragment}"]').click();assert page.url.endswith('#'+fragment)
+     assert page.locator('#'+fragment+' h2').evaluate('(e)=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}'),(name,fragment,'heading outside viewport')
+    page.set_viewport_size({'width':1440,'height':900})
     page.locator('nav[aria-label="Case study sections"] a[href="#benchmarks"]').click();assert page.url.endswith('#benchmarks')
     page.locator('#filter').select_option('integration');expect(page.locator('tbody tr:visible')).to_have_count(1);expect(page.locator('#filter-status')).to_have_text('1 measurement shown')
     page.locator('#filter').select_option('ranking');expect(page.locator('tbody tr:visible')).to_have_count(6)
@@ -191,6 +201,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'fixed example is shown' in np.locator('#demo noscript').text_content()
     np.goto(url+'opsblaze/');expect(np.locator('#filter')).not_to_be_visible();expect(np.locator('#benchmarks tbody tr:visible')).to_have_count(7);expect(np.locator('#toy-observation')).to_be_visible();expect(np.locator('#toy-missing')).not_to_be_visible()
     assert 'All seven measurements' in np.locator('#benchmarks noscript').text_content()
+    expect(np.locator('#recount-command')).to_be_visible();assert np.locator('#recount-command code').text_content()==RECOUNT_COMMAND
+    np.locator('.case-index a[href="#benchmark-insights"]').click();assert np.url.endswith('#benchmark-insights')
     np.goto(url+'evidence/');expect(np.locator('#search-controls')).not_to_be_visible();expect(np.locator('#search-results li:visible')).to_have_count(18)
     for path in ('evidence/#claim-register','evidence/#source-map','privacy/','accessibility/'):
      expect(np.locator('#search-results a[href="/Portfolio/'+path+'"]')).to_be_visible()

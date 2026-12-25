@@ -63,8 +63,8 @@ main{overflow-wrap:anywhere}
 .home-hero>*,.reading-grid>*,.two>*,.three>*{min-width:0}
 .brief-head,.brief-foot,.project-head,.project-proof>*,.competency-row>*{min-width:0}
 .count{white-space:normal}
-#demo pre{white-space:pre-wrap;overflow-wrap:anywhere}
-#demo pre code{overflow-wrap:anywhere}
+#demo pre,#recount-command{white-space:pre-wrap;overflow-wrap:anywhere}
+#demo pre code,#recount-command code{overflow-wrap:anywhere}
 @media(max-width:780px){.home-hero,.two,.three,.reading-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Give a wrapped search result one predictable focus/touch box. */

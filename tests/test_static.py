@@ -298,6 +298,20 @@ class Qualification(unittest.TestCase):
   self.assertEqual(sum(x['cases'] for x in c['candidate_network_fault_groups'].values()),10)
   self.assertEqual(sum(x['top1'] for x in c['candidate_network_fault_groups'].values()),0)
   self.assertIn('pinned website qualification instructions',(DIST/'repolens/index.html').read_text())
+ def test_hour12_section_index_complete(self):
+  for route in ('repolens','opsblaze'):
+   html=(DIST/route/'index.html').read_text()
+   nav=html.split('<nav class="case-index"',1)[1].split('</nav>',1)[0]
+   links=re.findall(r'href="#([^"]+)"',nav)
+   sections=[a['id'] for tag,a in self.pages[DIST/route/'index.html'].elements if tag=='section' and 'section' in a.get('class','').split() and 'id' in a]
+   self.assertEqual(links,sections,route)
+ def test_hour12_recount_command_and_inputs(self):
+  html=(DIST/'opsblaze/index.html').read_text()
+  steps=html.split('<h3 id="recount-published-rows">',1)[1].split('<pre id="recount-command">',1)[0].split('<ol class="review-steps">',1)[1]
+  self.assertEqual(steps.count('<li>'),3)
+  for name in ('TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json','TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json','recount_published_ranks.py'):self.assertIn(name,steps)
+  self.assertIn('a38ff19d79e7851984c0505900c34e638d835c39',steps)
+  self.assertIn('<pre id="recount-command"><code>python recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json</code></pre>',html)
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
