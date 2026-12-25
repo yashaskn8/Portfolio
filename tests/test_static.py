@@ -82,7 +82,7 @@ class Qualification(unittest.TestCase):
   self.assertTrue((DIST/'sitemap.xml').is_file())
  def test_wave2_professional_sections(self):
   home=(DIST/'index.html').read_text()
-  self.assertIn('EARLY-CAREER ENGINEER',home);self.assertIn('150/150',home);self.assertIn('9/43',home)
+  self.assertIn('Early-career engineer',home);self.assertIn('150/150',home);self.assertIn('9/43',home)
   for project in ('repolens','opsblaze'):
    t=(DIST/project/'index.html').read_text();self.assertIn('Case study sections',t);self.assertIn('30-second summary',t)
   self.assertIn('100/101', (DIST/'opsblaze/index.html').read_text())
@@ -189,7 +189,7 @@ class Qualification(unittest.TestCase):
   self.assertLess(page.index('id="claim-register"'),page.index('id="topic-search"'))
   self.assertIn('View machine-readable evidence (JSON)',page)
  def test_hour8_exact_output_inventory(self):
-  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','home.css','repolens.css','repolens.js','opsblaze.css','opsblaze.js','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
+  expected={'index.html','repolens/index.html','opsblaze/index.html','writing/index.html','evidence/index.html','profile/index.html','privacy/index.html','accessibility/index.html','404.html','app.js','mark.svg','social-opsblaze.png','social-repolens.png','social.png','social.svg','style.css','home.css','writing.css','repolens.css','repolens.js','opsblaze.css','opsblaze.js','hero-sculpture-480.webp','hero-sculpture-960.webp','hero-sculpture-1280.webp','robots.txt','sitemap.xml','evidence.json','.nojekyll'}
   self.assertEqual({f.relative_to(DIST).as_posix() for f in DIST.rglob('*') if f.is_file()},expected)
   self.assertEqual((DIST/'.nojekyll').read_bytes(),b'')
  def test_hour8_unexpected_artifacts_rejected(self):
@@ -341,6 +341,25 @@ class Qualification(unittest.TestCase):
   for route in ('writing','profile','evidence'):
    html=(DIST/route/'index.html').read_text()
    self.assertNotIn('/Portfolio/opsblaze.js',html);self.assertNotIn('/Portfolio/repolens.js',html);self.assertNotIn('/Portfolio/home.css',html)
+ def test_premium_hero_art_and_composition(self):
+  html=(DIST/'index.html').read_text()
+  self.assertIn('Original conceptual artwork · AI-generated',html)
+  self.assertIn('class="home-hero premium-hero"',html)
+  images=[a for tag,a in self.pages[DIST/'index.html'].elements if tag=='img']
+  self.assertEqual(len(images),1)
+  self.assertEqual(images[0]['srcset'],'/Portfolio/hero-sculpture-480.webp 480w, /Portfolio/hero-sculpture-960.webp 960w, /Portfolio/hero-sculpture-1280.webp 1280w')
+  for size in (480,960,1280):self.assertLessEqual((DIST/f'hero-sculpture-{size}.webp').stat().st_size,48*1024)
+  self.assertIn('class="repo-workbench"',(DIST/'repolens/index.html').read_text())
+  self.assertIn('class="ops-workbench"',(DIST/'opsblaze/index.html').read_text())
+ def test_editorial_notes_figures(self):
+  html=(DIST/'writing/index.html').read_text()
+  self.assertEqual(html.count('class="note-figure"'),4)
+  self.assertEqual(html.count('href="#notes-contents"'),4)
+  self.assertIn('Fixed teaching illustration',html); self.assertIn('150/150',html);self.assertIn('9/43',html)
+  self.assertIn('Published OpsBlaze evidence',html);self.assertIn('not peer reviewed',html)
+  self.assertIn('/Portfolio/writing.css',html)
+  for p in DIST.rglob('*.html'):
+   if p!=DIST/'writing/index.html':self.assertNotIn('/Portfolio/writing.css',p.read_text())
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}

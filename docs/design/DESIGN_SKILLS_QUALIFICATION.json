@@ -2,13 +2,13 @@
   {
     "name": "UI/UX Pro Max",
     "upstream": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-    "head": "ff766afaf358fc23462bc1c59a0a94839bfcdee4",
+    "head": "7ecc21c1736bb0ed0fe677e78b6c9d4e551770df",
     "license": "MIT upstream",
     "inspected": "Official LICENSE, README and bundled design SKILL documentation via web search; git ls-remote HEAD",
-    "installed": false,
-    "scriptsExecuted": false,
+    "installed": true,
+    "scriptsExecuted": true,
     "contribution": "Systematic color, typography, spacing and motion tokens; responsive checks",
-    "qualification": "Manual documentation guidance; no executable capability claimed"
+    "qualification": "Official source downloaded privately; inspected and ran read-only UX search. ~170k stars at check; highest relevant repository reviewed."
   },
   {
     "name": "Taste Skill",
@@ -27,10 +27,10 @@
     "head": "dfc1d237aa85aace4f0a0b5d3dfd14a41626803a",
     "license": "Apache 2.0 skill metadata",
     "inspected": "Official SKILL.md, critique playbook and README via web search; git ls-remote HEAD",
-    "installed": false,
-    "scriptsExecuted": false,
+    "installed": true,
+    "scriptsExecuted": true,
     "contribution": "Baseline visual failure analysis and redesigned concept critique; separate independent QA required",
-    "qualification": "Manual guidance, not automated detector/audit"
+    "qualification": "Official pinned source and engine 0.1.55 downloaded privately, verified SHA-256 54f0abcb38e1c05e61af8374ecec9bb9e44138f7f7defa1b63d9ebec0669c295. Rendered local URL evaluation; warnings are heuristic, not WCAG failures. ~131k stars at check."
   },
   {
     "name": "Emil Kowalski Design Engineering",

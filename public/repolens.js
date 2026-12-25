@@ -15,10 +15,10 @@ if(studio){
    contract:['Establish expected behavior',withheld?'Contract withheld from verdict. Reference values remain in page source.':`The arithmetic mean contract gives expected value ${expected}.`],
    compare:['Compare and localize',withheld?'Unknown: a value alone cannot establish a mismatch.':actual===expected?'Agrees on this input. Agreement alone does not prove all inputs.':`Mismatch (${actual} versus ${expected}); inspect the selected division operation.`]
   };
-  const [title,body]=descriptions[stage];get('repo-stage-title').textContent=title;
+  const [title,body]=descriptions[stage];if(get('repo-stage-title').textContent!==title)get('repo-stage-title').textContent=title;
   if(get('repo-stage-description').textContent!==body)get('repo-stage-description').textContent=body;
  };
  stages.forEach(el=>el.addEventListener('change',sync));document.addEventListener('repo-example-updated',sync);
- window.addEventListener('pageshow',()=>setTimeout(sync,0));sync();studio.hidden=false;
+ window.addEventListener('pageshow',()=>setTimeout(sync,0));sync();studio.hidden=false;studio.parentElement.classList.add('is-ready');
 }
 }

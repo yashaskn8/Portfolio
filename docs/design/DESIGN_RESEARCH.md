@@ -10,3 +10,6 @@ Official primary sources examined for this design include:
 - [Linear design project method](https://linear.app/method/manage-design-projects): verify the design problem before choosing a visual solution.
 
 These are design reference observations, not independent proofs of user outcomes. Earlier cumulative research remains applicable; ongoing V3 research expands the specified portfolio/design article coverage. No inaccessible video playback, unsupported tool installation, or professional endorsement is claimed.
+
+## Premium follow-up
+Direct primary references included Rauno Freiberg (https://rauno.me/), Paco Coursey (https://paco.me/), Henry Desroches (https://fw21.henry.codes/), and Van Holtz (https://vanholtz.co/), together with Linear, Resend and Apple. Use a clear personal headline, original content-connected visual work, constrained project previews and accessible interactions. Remote website screenshots were unavailable; no comparative rendered screenshots are claimed. MagicPath provided an actual private visual prototype, not deployed site code. The connected Mobbin search was blocked by a paid-plan requirement and was not used as evidence.

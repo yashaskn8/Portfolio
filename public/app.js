@@ -5,10 +5,10 @@ const theme=document.getElementById('theme');
 if(theme && typeof matchMedia==='function'){
  try{
   const media=matchMedia('(prefers-color-scheme: dark)');
-  const readSaved=()=>{try{const t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}catch{}};
+  const readSaved=()=>{try{const t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark'){if(document.documentElement.dataset.theme!==t)document.documentElement.dataset.theme=t;}else if(document.documentElement.dataset.theme)delete document.documentElement.dataset.theme;}catch{}};
   readSaved();
   const current=()=>document.documentElement.dataset.theme || (media.matches?'dark':'light');
-  const sync=()=>{theme.style.visibility="visible";theme.textContent=current()==='dark'?'Light mode':'Dark mode';theme.setAttribute('aria-label',current()==='dark'?'Switch to light mode':'Switch to dark mode')};
+  const sync=()=>{const dark=current()==='dark',label=dark?'Light mode':'Dark mode',aria=dark?'Switch to light mode':'Switch to dark mode';if(theme.textContent!==label)theme.textContent=label;if(theme.getAttribute('aria-label')!==aria)theme.setAttribute('aria-label',aria)};
   theme.addEventListener('click',()=>{const next=current()==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('portfolio-theme',next)}catch{}sync()});
   if(typeof media.addEventListener==='function')media.addEventListener('change',sync);
   window.addEventListener('storage',e=>{try{if(e.storageArea===localStorage&&(e.key==='portfolio-theme'||e.key===null)){readSaved();sync()}}catch{}});

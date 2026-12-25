@@ -15,8 +15,36 @@
 .repo-inspector h3{margin:0 0 .35rem;font-size:clamp(1.15rem,2vw,1.55rem)}
 .repo-inspector p{margin:0;max-width:100%;overflow-wrap:anywhere}
 .repo-architecture{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
-.repo-architecture .node{border-top:2px solid var(--accent);border-radius:.7rem;position:relative}
+.repo-architecture .node{border:1px solid var(--rule);border-radius:0;position:relative}
 .repo-architecture .node summary{gap:.35rem}
 .repo-architecture .node-index{font-size:1.1rem}
 @media(max-width:850px){.repo-steps,.repo-architecture{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.repo-steps,.repo-architecture{grid-template-columns:minmax(0,1fr)}.repo-steps label{min-height:44px}.repo-inspector{min-height:0}}
+
+/* Unified genuine product workbench: native controls + actual fixed state. */
+.repo-workbench{border:1px solid var(--line);border-radius:1.1rem;background:var(--surface);overflow:clip;margin:1.5rem 0;box-shadow:0 16px 40px #00000012}
+.repo-toolbar{padding:1.25rem clamp(.9rem,2vw,1.7rem);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-bottom:1px solid var(--rule)}
+.repo-toolbar .eyebrow{margin:0 0 .4rem}.repo-toolbar strong{font-size:clamp(1.1rem,2.1vw,1.65rem);letter-spacing:-.03em}
+.repo-workbench-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.repo-workbench-grid.is-ready{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.repo-editor,.repo-output{padding:clamp(.9rem,2.4vw,1.8rem);min-width:0}.repo-editor>p:last-child,.repo-output>p:last-child{margin-bottom:0}
+.repo-editor .demo-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;margin:0 0 1.25rem}
+.repo-editor .demo-controls label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;font-size:.9rem}
+.repo-editor .demo-controls select{width:min(100%,13rem);min-width:0}
+.repo-editor .demo-controls label.contract-choice{justify-content:flex-start;border-top:1px solid var(--rule);padding-top:.75rem}
+.repo-code{padding:1rem;background:var(--bg);border-radius:.6rem;min-width:0}
+.repo-code pre{background:transparent;border:0;padding:0;margin:.5rem 0 1rem;line-height:1.8}
+.repo-code [data-copy]{font-size:.83rem}.repo-editor>p:last-child{font-size:.85rem;color:var(--muted);margin-top:.75rem}
+.repo-workbench .repo-studio{margin:0;border:0;border-inline-start:1px solid var(--rule);border-radius:0;background:var(--bg);padding:clamp(.9rem,2.4vw,1.8rem)}
+.repo-workbench .repo-studio{min-width:0}
+.repo-workbench .repo-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.repo-workbench .repo-steps label{background:var(--surface);border-radius:.45rem}
+.repo-workbench .repo-inspector{min-height:0;background:transparent;padding:1rem 0 0;border-inline-start:0;border-top:2px solid var(--accent);border-radius:0}
+.repo-output{border-top:1px solid var(--rule)}.repo-output .demo-results{margin:.5rem 0 1rem;gap:0}
+.repo-output .demo-results>div{background:transparent;border-top:0;border-inline-start:1px solid var(--rule);padding:.3rem 1rem}
+.repo-output .demo-results>div:first-child{border-inline-start:0;padding-inline-start:0}
+.repo-output dd{font-size:clamp(1.25rem,3vw,2.3rem);font-weight:700;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+.repo-output dt{font-size:.8rem;color:var(--muted)}
+.repo-reference{margin-top:1rem}
+@media(max-width:760px){.repo-workbench-grid.is-ready{grid-template-columns:minmax(0,1fr)}.repo-workbench .repo-studio{border-inline-start:0;border-top:1px solid var(--rule)}}
+@media(max-width:450px){.repo-workbench .repo-steps{grid-template-columns:minmax(0,1fr)}.repo-output .demo-results{grid-template-columns:minmax(0,1fr)}.repo-output .demo-results>div,.repo-output .demo-results>div:first-child{padding:.5rem 0;border:0;border-top:1px solid var(--rule)}}

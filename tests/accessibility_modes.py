@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
      for route in ROUTES:
       for mode,css in [('spacing',SPACING),('font_size_override',FONTS)]:
        page.goto(url+route);before_font=page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
-       page.add_style_tag(content=css)
+       page.add_style_tag(content=css+'main>.section,main .note{content-visibility:visible!important}')
        m=page.evaluate("""()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,font:parseFloat(getComputedStyle(document.documentElement).fontSize),motion:matchMedia('(prefers-reduced-motion: reduce)').matches,scrollBehavior:getComputedStyle(document.documentElement).scrollBehavior,code:[...document.querySelectorAll('#demo pre,#recount-command')].map(e=>({width:e.clientWidth,scroll:e.scrollWidth})),headings:[...document.querySelectorAll('h1,h2,h3')].map(e=>{let r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().right}).filter(x=>x>innerWidth+1)})""")
        ok=m['scroll']<=width+1 and not m['headings'] and m['motion'] and m['scrollBehavior']=='auto' and all(v['scroll']<=v['width']+1 for v in m['code'])
        if mode=='font_size_override':ok=ok and m['font']>=before_font*1.99

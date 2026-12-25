@@ -9,13 +9,13 @@
 .atlas-stage{border-radius:14px;background:#141f35;border:1px solid #354564;padding:12px;min-width:0}
 .atlas-topline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font:600 .67rem/1.6 ui-monospace,monospace;letter-spacing:.06em;color:#b1c4de;margin:0 0 8px}
 .atlas-figure{display:none;margin:0;color:#9be7e0}
-#atlas-program:checked~.atlas-stage .atlas-figure-program,#atlas-runtime:checked~.atlas-stage .atlas-figure-runtime{display:block;animation:atlas-reveal var(--atlas-reveal) var(--atlas-ease) both}
+#atlas-program:checked~.atlas-stage .atlas-figure-program,#atlas-runtime:checked~.atlas-stage .atlas-figure-runtime{display:block}
 .atlas-figure svg{display:block;width:100%;height:auto;max-height:350px}
 .atlas-node rect,.atlas-node path:first-child{fill:#172844;stroke:#5e84a7;stroke-width:1.3}
 .atlas-node text{fill:#f4f9ff;font-size:20px;font-weight:650;font-family:system-ui,sans-serif}
 .atlas-node .atlas-small{font-size:12px;font-weight:650;letter-spacing:1px;fill:#a8c8e8}
 .atlas-core rect,.atlas-core path:first-child{fill:#1e4254;stroke:#9be7e0;stroke-width:1.5}
-.atlas-pulse{fill:#9be7e0;animation:atlas-point 480ms var(--atlas-ease) both}
+.atlas-pulse{fill:#9be7e0}
 .atlas-figure figcaption{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #354564;color:#dbe8fb}
 .atlas-figure figcaption strong,.atlas-figure figcaption span{display:block}
 .atlas-figure figcaption div>span{font-size:.8rem;line-height:1.55;color:#bfcee4}
@@ -25,30 +25,68 @@
 @media(max-width:520px){.engineering-atlas{padding:8px}.atlas-stage{padding:8px}.atlas-figure figcaption{grid-template-columns:1fr}.engineering-atlas>label{font-size:.8rem;display:flex;width:100%;margin-right:0}}
 @media(prefers-reduced-motion:reduce){.engineering-atlas *,#atlas-program:checked~.atlas-stage .atlas-figure-program,#atlas-runtime:checked~.atlas-stage .atlas-figure-runtime{animation:none!important;transition:none!important}}
 
-/* Signature hero and portfolio studio composition. */
-.home-hero.v3-home{display:grid;grid-template-columns:minmax(0,1fr);padding-block:clamp(1.8rem,4vw,3.8rem);gap:1rem}
-.v3-home h1{font-size:clamp(2.5rem,6.8vw,6.25rem);max-width:21ch;line-height:.98;letter-spacing:-.064em;margin:.2em 0 .28em}
-.v3-home .lead{max-width:66ch;margin-bottom:.55rem}.v3-home .actions{margin:.7rem 0}.v3-home .role-line{font-size:.85rem}
-.v3-home .hero-brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-radius:.55rem;border:1px solid var(--rule);padding:0;background:var(--surface)}
-.v3-home .brief-item{display:grid;grid-template-columns:1fr;gap:0;padding:.7rem 1.1rem;border:0;min-width:0}
-.v3-home .brief-item:first-child{border-inline-end:1px solid var(--rule)}
-.v3-home .brief-item h2{font:730 clamp(1.35rem,2.5vw,1.9rem)/1.1 system-ui,sans-serif;margin:0 0 .2rem;letter-spacing:-.04em}
-.v3-home .brief-item a{font-size:.83rem;font-weight:650;display:inline-flex;align-items:center;min-height:44px}
-.v3-home .brief-item .eyebrow{margin:0 0 .25rem}.v3-home .brief-item .brief-proof{font-size:.75rem}
-.v3-home .engineering-atlas{border-radius:.75rem;box-shadow:none;padding:clamp(.65rem,2vw,1rem)}
-.v3-home .atlas-stage{border-radius:.5rem}.v3-home .atlas-figure svg{max-height:280px}
-.v3-home .atlas-figure-runtime{color:#ffbe88}.v3-home .atlas-figure-runtime .atlas-core rect,.v3-home .atlas-figure-runtime .atlas-core path:first-child{stroke:#ffbe88}.v3-home .atlas-figure-runtime .atlas-pulse{fill:#ffbe88}
-@media(min-width:1000px){.home-hero.v3-home{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);align-items:center;gap:1rem 2.3rem}
-.v3-home .hero-main{grid-column:1;grid-row:1}.v3-home .engineering-atlas{grid-column:2;grid-row:1}.v3-home .hero-brief{grid-column:1/-1;grid-row:2}
-.v3-home h1{max-width:13ch;font-size:clamp(3.2rem,5.1vw,5.3rem);line-height:1.01}.v3-home .lead{font-size:1.05rem}.v3-home .atlas-figure svg{max-height:310px}.v3-home .atlas-figure figcaption{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem}.v3-home .atlas-figure figcaption strong{font-size:1.3rem}.v3-home .atlas-figure figcaption div>span{font-size:.84rem}
-}
-@media(max-width:780px){.home-hero.v3-home{gap:.7rem;padding-block:1.3rem}.v3-home h1{font-size:clamp(2.35rem,9.5vw,3.8rem)}.v3-home .brief-item{padding:.5rem .65rem}.v3-home .brief-item .brief-proof{display:none}.v3-home .brief-item .eyebrow{font-size:.65rem}.v3-home .brief-item a{font-size:.76rem}.v3-home .role-line{font-size:.78rem;line-height:1.45}}
-
 .project-example{display:grid;gap:.6rem;margin-block:.8rem}.project-example div{display:flex;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.55rem .7rem;background:var(--surface);border-inline-start:2px solid var(--accent);font:600 .82rem/1.4 ui-monospace,monospace}.project-example span{color:var(--muted)}
 #projects .project:nth-child(2) .project-proofs{border-color:var(--secondary);background:var(--surface)}.rank-strip{display:grid;gap:.35rem;margin:.5rem 0}.rank-row{display:grid;grid-template-columns:3.6rem minmax(0,1fr) 3.2rem;gap:.45rem;align-items:center;font:.8rem/1.4 system-ui}.rank-row .bar{min-width:0;margin:0}.rank-row strong{text-align:right;color:var(--ink);font-size:.85rem}
 #reading .note-links{list-style:none;padding:0;gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr))}.note-links li{border-top:2px solid var(--line);padding:1rem 0}.note-links li span{display:block;color:var(--muted);font-size:.85rem;margin:.4rem 0}.contact-finish{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;padding:clamp(1.1rem,3vw,2rem);border:1px solid var(--rule);border-radius:.55rem;background:var(--surface)}.contact-finish p{margin:0}
 @media(max-width:780px){#reading .note-links{grid-template-columns:minmax(0,1fr)}}
 /* Reflow at increased text size: keep index numerals intact and ranking bars within narrow cards. */
 .project-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}.project-head .number{white-space:nowrap;float:none;font-size:1.55rem}.project-proofs{min-width:0;grid-template-columns:minmax(0,1fr)}.rank-row{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr)}.rank-row>span,.rank-row>strong{min-width:0;overflow-wrap:anywhere}
-@media(max-width:780px){.v3-home h1{font-size:clamp(1.98rem,8.1vw,3.4rem);max-width:100%}.project-head .number{font-size:1.35rem}}
+@media(max-width:780px){.project-head .number{font-size:1.35rem}}
 @media(max-width:480px){.rank-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.2rem .4rem}.rank-row .bar{grid-column:1/-1;grid-row:2}.rank-row strong{grid-column:2;grid-row:1}}
+
+#projects .projects-grid{display:grid;grid-template-columns:1fr;gap:1.4rem}.project{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:.6rem 2.2rem;padding:clamp(1.3rem,4vw,2.8rem);border:1px solid var(--rule);border-inline-start:5px solid var(--accent);border-radius:.6rem}.project:nth-child(2){border-inline-start-color:var(--secondary)}.project-head,.project h3,.project>p{grid-column:1}.project h3{margin-top:.5rem;font-size:clamp(2.5rem,5vw,4.25rem)}.project-proofs{grid-column:2;grid-row:1/5;background:var(--bg);margin:0;padding:clamp(1rem,2.4vw,1.7rem);border:1px solid var(--rule);border-radius:.35rem;align-self:stretch;display:grid;align-content:center}.project-proof{display:block}.project-proof strong,.project-proof span{display:block}.project-proof strong{font-family:system-ui;font-size:clamp(1.4rem,2vw,2.2rem)}.project-proof span{margin-top:.35rem}.project>.button{grid-column:1/-1;justify-self:start}.project .status{border-inline-start:0;padding:0;color:var(--muted)}
+/* Two distinct evidence compositions, not matching feature-card silhouettes. */
+#projects .projects-grid{gap:0}.project{padding:clamp(1.1rem,3.8vw,3rem) 0;background:transparent;border:0;border-block-start:1px solid var(--line);border-radius:0;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:.6rem clamp(1rem,5vw,4.7rem)}
+.project:first-child .project-head,.project:first-child h3,.project:first-child>p{grid-column:1}
+.project h3{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.6rem,5vw,5.6rem);line-height:1.02;margin:.15rem 0 .6rem;color:var(--ink)}
+.project-head .number{font:400 1.15rem Georgia,serif;color:var(--muted)}.project .eyebrow{font-weight:700;letter-spacing:.075em}.project p{line-height:1.65}.project .status{padding:0;color:var(--muted);font-size:.85rem}
+.project-proofs{background:var(--surface);border:1px solid var(--rule);border-radius:0;grid-row:1/6;align-self:center;padding:clamp(1rem,3.3vw,2.4rem);min-width:0}.project-proof strong{font-family:Georgia,serif;font-weight:400;color:var(--ink);font-size:clamp(1.4rem,3vw,2.2rem)}.project-proof span{font-size:.9rem}
+.project-example div{padding:.65rem .75rem;border-inline-start:1px solid var(--line);background:var(--bg);font:400 .9rem/1.4 ui-monospace,monospace}
+.project:nth-child(2){grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}.project:nth-child(2) .project-head,.project:nth-child(2) h3,.project:nth-child(2)>p,.project:nth-child(2)>.button{grid-column:2}.project:nth-child(2) .project-proofs{grid-column:1}
+#projects .project:nth-child(2) .project-proofs{background:var(--surface);border-color:var(--rule);border-radius:0}.project:nth-child(2) .project-proof strong{font-size:clamp(2.1rem,6vw,4.9rem);line-height:1;letter-spacing:-.05em}.rank-row .bar{background:var(--rule);height:.45rem;border-radius:0}.rank-row .bar span{background:var(--accent);border-radius:0}
+#projects .project>.button{align-self:start;justify-self:start;min-height:44px;border:0;border-block-end:1px solid var(--ink);padding:.5rem 0;border-radius:0;background:transparent;color:var(--ink);font-size:.95rem}
+#focus .card{border-top:1px solid var(--line);background:none}.note-links li{border-top:1px solid var(--line);padding-block:1rem}.contact-finish{border:0;border-block:1px solid var(--line);border-radius:0;padding:1.2rem 0;background:none}
+@media(max-width:780px){#projects .project{display:flex;padding:1.8rem 0;gap:.7rem}.project-proofs{margin:.6rem 0;width:100%;align-self:stretch}.project h3{font-size:3rem}.project p{margin:0}.project .project-head{width:100%}.project-proof strong{font-size:clamp(1.4rem,5vw,2.2rem)}}
+/* Unframed, actual native conceptual instrument. Append after existing home.css. */
+.v3-home .engineering-atlas.premium-atlas{background:#101115;border:0;border-radius:0;padding:12px 16px;color:#e8e8e9;min-inline-size:0}
+.premium-atlas legend{padding:0;background:none;color:var(--ink);font:650 12px/1.4 system-ui}
+.premium-atlas>label{border:0;border-radius:0;border-bottom:2px solid #55585e;margin:0 10px 0 0;color:#d1d3d7;background:transparent;padding:.4rem .2rem;min-height:44px}
+.premium-atlas>input:checked+label{background:none;border-color:#c8e9fe;color:#eaf6ff}
+.premium-atlas>input#atlas-runtime:checked+label{border-color:#f3bba4;color:#ffd8c8}
+.premium-atlas>input:focus-visible+label{outline:2px solid #fff;outline-offset:3px}
+.v3-home .premium-atlas .atlas-stage{border:none;background:none;border-radius:0;padding:0;min-width:0;overflow:hidden}
+.premium-atlas .atlas-topline{padding-top:14px;color:#b3b5ba;font-size:11px}
+.v3-home .premium-atlas .atlas-figure svg{max-height:none;display:block;width:100%;aspect-ratio:680/460}
+.v3-home .premium-atlas .atlas-figure figcaption{border-top:1px solid #393b40;color:#f1f1f2;padding:.7rem 0 0;display:grid}
+.premium-atlas .atlas-figure figcaption strong{font-size:1.35rem;letter-spacing:-.04em}
+.premium-atlas .atlas-figure figcaption div>span{color:#c0c3c8;font-size:.9rem}
+.premium-atlas .atlas-figure figcaption a{color:#c8e9fe}
+.premium-atlas .atlas-figure-runtime figcaption a{color:#ffd8c8}
+.premium-trace{stroke-dasharray:760;stroke-dashoffset:0}
+@keyframes premium-trace{from{stroke-dashoffset:760}to{stroke-dashoffset:0}}
+@media(max-width:780px){.v3-home .engineering-atlas.premium-atlas{padding:10px}.premium-atlas>label{width:auto;display:inline-flex;font-size:.75rem;min-height:44px}.premium-atlas .atlas-topline{font-size:.61rem}.premium-atlas .atlas-figure figcaption strong{font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){.premium-trace{animation:none!important;stroke-dashoffset:0!important}}
+
+/* Premium editorial portfolio: image-led identity, open composition and quiet controls. */
+.home-hero.premium-hero{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:1.5rem 2rem;padding-block:clamp(1.8rem,4.5vw,4.2rem) 1.2rem}
+.premium-hero h1{font:750 clamp(3.4rem,6.7vw,7rem)/.97 system-ui,sans-serif;letter-spacing:-.075em;color:var(--ink);max-width:none;margin:.18em 0}.hero-period{color:var(--accent)}
+.hero-tagline{font:400 clamp(1.6rem,3vw,3.15rem)/1.05 Georgia,serif;letter-spacing:-.025em;color:var(--ink);max-width:16ch;margin:0 0 1rem}.hero-tagline em{color:var(--accent);font-style:normal}
+.premium-hero .lead{font-size:clamp(1rem,1.6vw,1.2rem);max-width:44ch;margin:0 0 1.3rem}.premium-hero .role-line{font-size:.8rem;line-height:1.45;margin:1rem 0 0;max-width:50ch}
+.premium-actions{gap:.8rem;align-items:center;margin:.8rem 0}.premium-actions .quiet-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:underline;text-underline-offset:.3em}
+.hero-art{margin:0;min-width:0;position:relative;align-self:center}.hero-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#10100f;border:0;border-radius:0}.hero-art figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;font:550 .75rem/1.45 ui-monospace,monospace;letter-spacing:.025em;color:var(--muted);padding:.65rem 0 0}
+.premium-hero .premium-work-index{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;border:0;border-block:1px solid var(--rule);background:transparent;border-radius:0;padding:1rem 0}
+.premium-work-index .brief-item{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;padding:0;min-width:0;border:0}.premium-work-index .brief-item+ .brief-item{border-inline-start:1px solid var(--rule);padding-inline-start:1rem}.premium-work-index .brief-item h2{font:500 clamp(1.45rem,2.4vw,2.1rem)/1.13 Georgia,serif;margin:0;letter-spacing:-.025em}.premium-work-index .brief-item a{display:inline-flex;align-items:center;min-height:44px;font-size:.86rem;color:var(--ink)}.premium-work-index .brief-item .eyebrow{margin:0}.premium-work-index .brief-proof{margin:0;font-size:.72rem;color:var(--muted)}
+.premium-laboratory{display:grid;grid-template-columns:minmax(0,.45fr) minmax(0,1.55fr);gap:2rem;align-items:start;padding:0!important}.premium-laboratory .lab-intro p{font-size:1.15rem;color:var(--muted)}.premium-laboratory .premium-atlas{width:100%;min-width:0}.premium-laboratory .atlas-figure figcaption{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:780px){.home-hero.premium-hero{grid-template-columns:minmax(0,1fr);gap:.65rem;padding-block:1.25rem .7rem}.premium-hero h1{font-size:clamp(2.8rem,11vw,4.7rem);margin:.1em 0}.hero-tagline{font-size:clamp(1.5rem,6.9vw,2.4rem);max-width:none;margin:.3rem 0 .6rem}.premium-hero .lead{font-size:.98rem;line-height:1.5;margin:0 0 .6rem}.premium-hero .role-line{font-size:.75rem;margin:.35rem 0}.premium-actions{gap:.65rem;margin:.4rem 0}.premium-hero .hero-brief{gap:.65rem;padding-block:.5rem}.premium-work-index .brief-item+ .brief-item{padding-inline-start:.65rem}.premium-work-index .brief-item h2{font-size:1.45rem}.premium-work-index .brief-item .brief-proof{display:none}.premium-work-index .brief-item .eyebrow{font-size:.75rem;letter-spacing:.03em}.premium-work-index .brief-item a{font-size:.75rem}.hero-art figcaption{font-size:.75rem;padding:.3rem 0}.premium-laboratory{grid-template-columns:minmax(0,1fr);gap:.75rem}.premium-laboratory .atlas-figure figcaption{grid-template-columns:minmax(0,1fr)}}
+
+/* The fieldset's accessible legend is redundant with the visible laboratory heading; avoid overlap. */
+.premium-laboratory .premium-atlas legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.premium-laboratory .engineering-atlas{box-shadow:none}
+
+.premium-work-index .brief-item .eyebrow,.premium-work-index .brief-proof{font-size:.75rem}
+
+.premium-atlas:focus-within .premium-trace{animation:premium-trace 680ms cubic-bezier(.22,.7,.25,1) forwards}@media(prefers-reduced-motion:reduce){.premium-atlas:focus-within .premium-trace{animation:none}}
+/* Defer offscreen editorial sections; native fragment and keyboard navigation reveal them. */
+@supports(content-visibility:auto){#laboratory,#focus,#reading,#connect{content-visibility:auto;contain-intrinsic-size:auto 720px}#laboratory:target,#laboratory:focus-within,#focus:target,#focus:focus-within,#reading:target,#reading:focus-within,#connect:target,#connect:focus-within{content-visibility:visible}}
+
+#projects p{text-wrap:pretty}.premium-work-index .domain{font-size:.85rem;color:var(--muted);margin:0}.premium-work-index .brief-item{align-content:start}

@@ -1,31 +1,31 @@
 {
-  "concept": "Computational Engineering Studio",
+  "concept": "Premium engineering editorial",
   "theme": {
     "light": {
-      "bg": "#f5f7fb",
-      "surface": "#ffffff",
-      "ink": "#102037",
-      "muted": "#495b73",
-      "accent": "#006574",
-      "line": "#6f849a",
-      "rule": "#cbd5e2",
+      "bg": "#f6f2e8",
+      "surface": "#fffdf7",
+      "ink": "#24231f",
+      "muted": "#615b50",
+      "accent": "#805015",
+      "line": "#9a8e7c",
+      "rule": "#d8d0c1",
       "warn": "#8b420a",
-      "secondary": "#84420d"
+      "secondary": "#68432e"
     },
     "dark": {
-      "bg": "#0b1221",
-      "surface": "#111e30",
-      "ink": "#f3f6fb",
-      "muted": "#b6c3d6",
-      "accent": "#61d7ee",
-      "line": "#62788f",
-      "rule": "#34435a",
+      "bg": "#171714",
+      "surface": "#22211d",
+      "ink": "#f2e9d7",
+      "muted": "#c0b5a3",
+      "accent": "#efbd7c",
+      "line": "#91816b",
+      "rule": "#484239",
       "warn": "#ffbe88",
-      "secondary": "#ffbe88"
+      "secondary": "#e0a88e"
     }
   },
   "typography": {
-    "display": "system-ui sans-serif 730\u2013760",
+    "display": "Georgia editorial section headings; system-ui personal identity and interface",
     "body": "system-ui sans-serif",
     "technical": "ui-monospace"
   },
@@ -40,6 +40,6 @@
   "assets": {
     "enhanced_route_limit_bytes": 65536,
     "other_route_limit_bytes": 57344,
-    "scope": "actual uncompressed eager linked JS/CSS, favicon, HTML; no external network dependency"
+    "scope": "Eager HTML, local CSS/JS, favicon; responsive sculpture image separately capped at 48 KiB per selected variant."
   }
 }

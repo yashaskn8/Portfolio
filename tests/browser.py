@@ -35,6 +35,14 @@ with tempfile.TemporaryDirectory() as tmp:
       response=page.goto(url+route)
       assert response and response.ok,(name,width,route)
       expect(page.locator('h1')).to_have_count(1)
+      if route=='':
+       art=page.locator('.hero-art img')
+       expect(art).to_be_visible();assert art.evaluate('(e)=>e.complete&&e.naturalWidth>0'),(name,width,'hero image unavailable')
+       actual=art.evaluate('(e)=>e.currentSrc')
+       assert any(actual.endswith('/hero-sculpture-'+str(v)+'.webp') for v in (480,960,1280)),actual
+
+      # Audit the entire DOM even where production rendering defers offscreen sections.
+      page.add_style_tag(content='main>.section,main .note{content-visibility:visible!important}')
       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(name,width,route,'page overflow')
       if route in ('opsblaze/','repolens/'):
        selector='#benchmarks .table-scroll' if route=='opsblaze/' else '#toy-reference'
@@ -171,7 +179,8 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#search-results li:visible a').click();assert page.url.endswith('profile/#competencies');expect(page.locator('.competency-row')).to_have_count(6)
     page.goto(url+'evidence/');expect(page.locator('#search-status')).to_have_text('18 results')
     page.locator('#search').fill('telemetry PostgreSQL');expect(page.locator('#search-results li:visible')).to_have_count(1)
-    page.locator('#search').fill('functional   correctness');expect(page.locator('#search-results li:visible')).to_have_count(1)
+    page.locator('#search').fill('functional   correctness');expect(page.locator('#search-results li:visible')).to_have_count(2)
+    assert set(page.locator('#search-results li:visible a').evaluate_all('(xs)=>xs.map(a=>a.getAttribute("href"))'))=={'/Portfolio/repolens/','/Portfolio/writing/#note-1'}
     page.locator('#search').fill('recount');expect(page.locator('#search-results li:visible a')).to_have_attribute('href','/Portfolio/opsblaze/#reproducibility')
     page.locator('#search-clear').focus();page.keyboard.press('Enter');expect(page.locator('#search')).to_be_focused();expect(page.locator('#search-status')).to_have_text('18 results');expect(page.locator('#search-results li:visible')).to_have_count(18)
     for query,path,heading in [('authorship','evidence/#claim-register','Claims and evidence boundaries'),('source map','evidence/#source-map','Public architecture source map'),('privacy','privacy/','Privacy'),('accessibility','accessibility/','Accessibility')]:
@@ -199,7 +208,7 @@ with tempfile.TemporaryDirectory() as tmp:
     page.goto(url);page.locator('#focus a[href="/Portfolio/repolens/#demo"]').click();assert page.url.endswith('repolens/#demo');expect(page.locator('#demo')).to_be_visible()
     page.goto(url+'profile/');expect(page.locator('#contact a',has_text='Connect on LinkedIn')).to_have_attribute('href','https://www.linkedin.com/in/yashas-kn-13b6672a1');assert page.locator('#review-path').bounding_box()['y'] < page.locator('#competencies').bounding_box()['y'];page.locator('#review-path a[href="/Portfolio/opsblaze/#benchmark-insights"]').click();assert page.url.endswith('opsblaze/#benchmark-insights');expect(page.locator('#benchmark-insights')).to_be_visible()
     page.set_viewport_size({'width':390,'height':844});page.goto(url)
-    expect(page.locator('.hero-main')).to_contain_text('YASHAS K N')
+    expect(page.locator('.hero-main h1')).to_have_text('Yashas K N.')
     expect(page.locator('.hero-brief')).to_contain_text('OpsBlaze')
     for el in page.locator('.hero-brief h2').all():
      box=el.bounding_box();assert box and box['y']+box['height']<=844,(name,'project heading below first fold',box)
@@ -222,6 +231,15 @@ with tempfile.TemporaryDirectory() as tmp:
     sp.evaluate('async()=>{window.finishCopy();await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('')
     sp.locator('[data-copy]').click();sp.evaluate('async()=>{window.failCopy(new Error("simulated rejection"));await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('Clipboard unavailable; select the text and copy.')
     simulated.close()
+    # The editorial notes index uses real native fragments, including after offscreen rendering.
+    for width in (320,1440):
+     page.set_viewport_size({'width':width,'height':844 if width==320 else 900})
+     for i in range(1,5):
+      page.goto(url+'writing/'); item=page.locator(f'#notes-contents a[href="#note-{i}"]');item.focus();page.keyboard.press('Enter')
+      assert page.url.endswith(f'writing/#note-{i}'),(name,width,i,page.url)
+      expect(page.locator(f'#note-{i} .note-figure')).to_be_visible()
+      back=page.locator(f'#note-{i} + .note-return a');back.focus();page.keyboard.press('Enter');assert page.url.endswith('writing/#notes-contents')
+      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     # Contextual evidence bridges are real links to the correct article-specific evidence.
     note_paths=[('repolens/#demo','repolens/#evaluation'),('opsblaze/#benchmarks','opsblaze/#benchmark-insights'),('opsblaze/#reproducibility','evidence/#claim-register'),('opsblaze/#demo','opsblaze/#workflow-controls')]
     page.set_viewport_size({'width':320,'height':844});note_links=0
@@ -278,12 +296,13 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#ops-play').click();expect(page.locator('#ops-play')).to_have_text('Play')
     paused=page.locator('#ops-stage-counter').inner_text();page.wait_for_timeout(2200);expect(page.locator('#ops-stage-counter')).to_have_text(paused)
     page.locator('#ops-reset').focus();page.keyboard.press('Enter');expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 01 / 04')
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'transferable_before_gap':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'case_section_returns_verified':section_returns,'v3_atlas_modes':2,'v3_repo_studio_verified':True,'v3_ops_playback_verified':True,'result':'pass'})
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'transferable_before_gap':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'case_section_returns_verified':section_returns,'v3_atlas_modes':2,'v3_repo_studio_verified':True,'v3_ops_playback_verified':True,'premium_responsive_art_verified':True,'integrated_workbenches_verified':True,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
        page.goto(url+route)
        if page.evaluate('document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")')!=theme:page.locator('#theme').click()
+       page.add_style_tag(content='main>.section,main .note{content-visibility:visible!important}')
        page.add_script_tag(path=os.environ['AXE_JS'])
        axe=page.evaluate("async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),passes:r.passes.length}}")
        results.append({'browser':name,'route':route,'theme':theme,'axe':axe})
@@ -293,6 +312,8 @@ with tempfile.TemporaryDirectory() as tmp:
      for route in ('','repolens/','opsblaze/','writing/'):
       for width in (390,1440):
        page.set_viewport_size({'width':width,'height':844 if width==390 else 900});page.goto(url+route);
+       if route=='': page.locator('.hero-art img').evaluate('(e)=>e.decode()')
+       page.add_style_tag(content='main>.section,main .note{content-visibility:visible!important}')
        if page.locator('#theme').get_attribute('aria-label')=='Switch to light mode':page.locator('#theme').click()
        page.screenshot(path=str(out/f'{route.strip("/") or "home"}-{width}.png'),full_page=True)
        page.locator('#theme').click();page.screenshot(path=str(out/f'{route.strip("/") or "home"}-{width}-dark.png'),full_page=True)
