@@ -7,3 +7,10 @@
 
 /* Fragment targets must retain stable preceding-section geometry in WebKit. */
 main>.section{content-visibility:visible}
+/* The marks represent recorded observation counts, not individual event values. */
+.ops-replay-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;border-block:1px solid var(--rule);padding:.8rem 0;margin:.75rem 0}
+.ops-replay-summary>div{min-width:0}.ops-replay-summary span{display:block;color:var(--muted);font-size:.75rem}.ops-replay-summary strong{display:block;overflow-wrap:anywhere;color:var(--ink);font-size:.95rem;line-height:1.4}
+.ops-event-marks{display:flex;gap:.25rem;margin-top:.45rem}.ops-event-marks i{height:.5rem;width:.5rem;border:1px solid var(--line);background:transparent;transition:transform .18s ease,background-color .18s ease}.ops-event-marks i[data-recorded]{background:var(--accent);border-color:var(--accent);transform:scaleY(1.25)}
+.ops-scrubber{display:grid;gap:.3rem;margin:1rem 0}.ops-scrubber input{width:100%;min-height:44px;accent-color:var(--accent)}.ops-scrubber label{font-size:.8rem;color:var(--muted)}
+@media(max-width:540px){.ops-replay-summary{grid-template-columns:1fr;gap:.5rem}}
+@media(prefers-reduced-motion:reduce){.ops-event-marks i{transition:none;transform:none!important}}

@@ -106,24 +106,25 @@ with tempfile.TemporaryDirectory() as tmp:
     # Four fixed inputs x two operators x two presentation states = 16 UI configurations.
     # These are checks of the portfolio teaching interaction, not engine test cases.
     cases=[
-     ('odd','floor','//','2','2.5','Mismatch'),
-     ('odd','true','/','2.5','2.5','Agrees on this input'),
-     ('even','floor','//','3','3','Agrees on this input'),
-     ('even','true','/','3','3','Agrees on this input'),
-     ('negative','floor','//','-3','-2.5','Mismatch'),
-     ('negative','true','/','-2.5','-2.5','Agrees on this input'),
-     ('zero','floor','//','0','0','Agrees on this input'),
-     ('zero','true','/','0','0','Agrees on this input'),
+     ('old','before','{"quantity":2}','quantity','quantity','Matches this contract'),
+     ('old','after','{"quantity":2}','quantity','units','Mismatch'),
+     ('new','before','{"units":2}','units','quantity','Mismatch'),
+     ('new','after','{"units":2}','units','units','Matches this contract'),
+     ('both','before','{"quantity":2,"units":2}','quantity, units','quantity','Matches this contract'),
+     ('both','after','{"quantity":2,"units":2}','quantity, units','units','Matches this contract'),
+     ('neither','before','{"note":"gift"}','note','quantity','Mismatch'),
+     ('neither','after','{"note":"gift"}','note','units','Mismatch'),
     ]
     # Leave the inspector on Compare while all sixteen UI configurations change.
     page.locator('input[name="repo-stage"][value="compare"]').check()
     toy_states=0
-    for pair,operator,symbol,observed,expected,known in cases:
+    for pair,operator,payload,observed,expected,known in cases:
      page.locator('#toy-input').select_option(pair)
      page.locator('#toy-operator').select_option(operator)
      for withheld in (False,True):
       page.locator('#toy-contract').set_checked(withheld)
-      expect(page.locator('#toy-operator-code')).to_have_text(symbol)
+      expect(page.locator('#toy-payload-code')).to_have_text(payload)
+      expect(page.locator('#toy-operator-code')).to_have_text('Not provided' if withheld else expected)
       expect(page.locator('#toy-observed')).to_have_text(observed)
       expect(page.locator('#toy-expected')).to_have_text('Not provided' if withheld else expected)
       expect(page.locator('#toy-verdict')).to_have_text('Unknown' if withheld else known)
@@ -132,8 +133,8 @@ with tempfile.TemporaryDirectory() as tmp:
        expect(page.locator('#toy-output')).to_contain_text('without a behavior contract')
       else:
        expect(page.locator('#toy-reference')).to_be_visible()
-       expect(page.locator('#toy-output')).to_contain_text('Mismatch' if known=='Mismatch' else 'Agrees on this input; no universal proof')
-      description='Unknown: a value alone cannot establish a mismatch.' if withheld else 'Agrees on this input. Agreement alone does not prove all inputs.' if known!='Mismatch' else f'Mismatch ({observed} versus {expected}); inspect the selected division operation.'
+       expect(page.locator('#toy-output')).to_contain_text('Mismatch' if known=='Mismatch' else 'Matches this contract; no full runtime proof')
+      description='Unknown: request keys alone cannot establish a mismatch.' if withheld else f'Required key {expected} is present; this is a shape check, not full runtime proof.' if known!='Mismatch' else f'Missing required key {expected} at the client/API boundary.'
       expect(page.locator('#repo-stage-title')).to_have_text('Compare and localize')
       expect(page.locator('#repo-stage-description')).to_have_text(description)
       toy_states+=1
@@ -146,8 +147,8 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('nav[aria-label="Case study sections"] a[href="#architecture"]').click();assert page.url.endswith('#architecture')
     page.locator('nav[aria-label="Case study sections"] a[href="#overview"]').click();assert page.url.endswith('#overview')
     page.goto(url+'opsblaze/');expect(page.locator('#toy-observation')).to_be_visible();expect(page.locator('#filter-status')).to_have_text('7 measurements shown')
-    page.locator('#toy-missing').check();expect(page.locator('#toy-output')).to_contain_text('Dependency observation missing');expect(page.locator('#toy-observation')).not_to_be_visible();assert 'database connection error' not in page.locator('#demo pre').inner_text()
-    page.locator('#toy-missing').uncheck();expect(page.locator('#toy-observation')).to_be_visible()
+    page.locator('#toy-missing').check();expect(page.locator('#toy-output')).to_contain_text('P13 is a separate case');expect(page.locator('#toy-observation')).not_to_be_visible();expect(page.locator('#toy-comparison')).to_be_visible();assert 'service_degradation' not in page.locator('#demo pre').inner_text();assert 'P13  no ranked root | abstained' in page.locator('#demo pre').inner_text()
+    page.locator('#toy-missing').uncheck();expect(page.locator('#toy-observation')).to_be_visible();expect(page.locator('#toy-comparison')).not_to_be_visible()
     page.set_viewport_size({'width':390,'height':844})
     for fragment in ('workflow-controls','benchmark-insights','reproducibility'):
      page.locator(f'.case-index a[href="#{fragment}"]').click();assert page.url.endswith('#'+fragment)
@@ -163,43 +164,44 @@ with tempfile.TemporaryDirectory() as tmp:
     # not an assumption that every browser persists form state.
     history=browser.new_context(viewport={'width':390,'height':844})
     hp=history.new_page()
-    hp.goto(url+'repolens/');hp.locator('#toy-input').select_option('negative');hp.locator('#toy-operator').select_option('true')
+    hp.goto(url+'repolens/');hp.locator('#toy-input').select_option('both');hp.locator('#toy-operator').select_option('before')
     try:
      hp.locator('#toy-contract').check();expect(hp.locator('#toy-contract')).to_be_checked()
     except Exception:
      probe=hp.locator('#toy-contract').evaluate('''e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{checked:e.checked,rect:[r.x,r.y,r.width,r.height],viewport:[innerWidth,innerHeight],scroll:scrollY,hit:hit?.tagName,hitId:hit?.id,hitLabel:hit?.closest('label')?.textContent}}''')
      print(f'Native contract checkbox failed in {name}: {probe}',file=sys.stderr,flush=True);raise
-    expect(hp.locator('#toy-verdict')).to_have_text('Unknown');expect(hp.locator('#toy-observed')).to_have_text('-2.5')
+    expect(hp.locator('#toy-verdict')).to_have_text('Unknown');expect(hp.locator('#toy-observed')).to_have_text('quantity, units')
     hp.locator('input[name="repo-stage"][value="compare"]').check()
-    expect(hp.locator('#repo-stage-description')).to_have_text('Unknown: a value alone cannot establish a mismatch.')
+    expect(hp.locator('#repo-stage-description')).to_have_text('Unknown: request keys alone cannot establish a mismatch.')
     hp.goto(url+'opsblaze/');hp.locator('#toy-missing').check();expect(hp.locator('#toy-observation')).not_to_be_visible()
     hp.go_back(wait_until='load')
-    expected_values={'odd':('2','2.5'),'even':('3','3'),'negative':('-3','-2.5'),'zero':('0','0')}
+    expected_values={(pair,rev):(payload,keys,required,known) for pair,rev,payload,keys,required,known in cases}
     key=hp.locator('#toy-input').input_value();op=hp.locator('#toy-operator').input_value();withheld=hp.locator('#toy-contract').is_checked()
-    floor,mean=expected_values[key];observed=floor if op=='floor' else mean
-    expect(hp.locator('#toy-observed')).to_have_text(observed);expect(hp.locator('#toy-operator-code')).to_have_text('//' if op=='floor' else '/')
-    expect(hp.locator('#toy-expected')).to_have_text('Not provided' if withheld else mean)
-    expect(hp.locator('#toy-verdict')).to_have_text('Unknown' if withheld else 'Agrees on this input' if observed==mean else 'Mismatch')
+    payload,observed,required,known=expected_values[(key,op)]
+    expect(hp.locator('#toy-payload-code')).to_have_text(payload);expect(hp.locator('#toy-observed')).to_have_text(observed)
+    expect(hp.locator('#toy-operator-code')).to_have_text('Not provided' if withheld else required)
+    expect(hp.locator('#toy-expected')).to_have_text('Not provided' if withheld else required)
+    expect(hp.locator('#toy-verdict')).to_have_text('Unknown' if withheld else known)
     if withheld:expect(hp.locator('#toy-reference')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('without a behavior contract')
     else:expect(hp.locator('#toy-reference')).to_be_visible()
     stage=hp.locator('input[name="repo-stage"]:checked').input_value()
-    a,b={'odd':(2,3),'even':(2,4),'negative':(-2,-3),'zero':(0,0)}[key]
-    titles={'inputs':'Select fixed inputs','operator':'Inspect the operator','contract':'Establish expected behavior','compare':'Compare and localize'}
-    descriptions={'inputs':f'Arguments: {a}, {b}. Sum: {a+b}. Four fixed pairs, not a repository scan.',
-     'operator':f'{"Floor division //" if op=="floor" else "True division /"} gives the displayed toy output {observed}.',
-     'contract':'Contract withheld from verdict. Reference values remain in page source.' if withheld else f'The arithmetic mean contract gives expected value {mean}.',
-     'compare':'Unknown: a value alone cannot establish a mismatch.' if withheld else 'Agrees on this input. Agreement alone does not prove all inputs.' if observed==mean else f'Mismatch ({observed} versus {mean}); inspect the selected division operation.'}
+    revision='Before rename' if op=='before' else 'After rename'
+    titles={'inputs':'Inspect request shape','operator':'Inspect API revision','contract':'Establish expected behavior','compare':'Compare and localize'}
+    descriptions={'inputs':f'Keys supplied by the client: {observed}.',
+     'operator':f'{revision}. Requirement withheld from verdict.' if withheld else f'{revision} requires {required}.',
+     'contract':'Contract withheld from verdict. Reference values remain in page source.' if withheld else f'The selected API contract requires one key: {required}.',
+     'compare':'Unknown: request keys alone cannot establish a mismatch.' if withheld else f'Required key {required} is present; this is a shape check, not full runtime proof.' if known!='Mismatch' else f'Missing required key {required} at the client/API boundary.'}
     expect(hp.locator('#repo-stage-title')).to_have_text(titles[stage])
     expect(hp.locator('#repo-stage-description')).to_have_text(descriptions[stage])
     repo_history_state={'input':key,'operator':op,'withheld':withheld,'observed':observed,'inspector_stage':stage}
     hp.go_forward(wait_until='load');hidden=hp.locator('#toy-missing').is_checked()
     if hidden:
-     expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Dependency observation missing')
+     expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('P13 is a separate case')
     else:
-     expect(hp.locator('#toy-observation')).to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Database error precedes')
+     expect(hp.locator('#toy-observation')).to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('P06 recorded prom-app-target first')
     hp.goto(url);hp.go_back(wait_until='load');hidden_back=hp.locator('#toy-missing').is_checked()
-    if hidden_back:expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Dependency observation missing')
-    else:expect(hp.locator('#toy-observation')).to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('Database error precedes')
+    if hidden_back:expect(hp.locator('#toy-observation')).not_to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('P13 is a separate case')
+    else:expect(hp.locator('#toy-observation')).to_be_visible();expect(hp.locator('#toy-output')).to_contain_text('P06 recorded prom-app-target first')
     history.close()
     native_checkbox=browser.new_context(viewport={'width':390,'height':844});native_page=native_checkbox.new_page();native_page.goto(url+'repolens/')
     native_page.locator('.contract-choice span').click();expect(native_page.locator('#toy-contract')).to_be_checked();expect(native_page.locator('#toy-verdict')).to_have_text('Unknown')
@@ -208,7 +210,7 @@ with tempfile.TemporaryDirectory() as tmp:
     expect(page.locator('#claim-public-ui')).to_contain_text('16 finite UI configurations')
     ev=page.request.get(url+'evidence.json');assert ev.ok
     manifest=ev.json();assert next(r for r in manifest['opsblaze']['measurements'] if r['metric']=='Incumbent top-1')['commit'] is None
-    assert manifest['repolens']['public_illustration']['prior_qualification_run'].endswith('/51680318679')
+    assert manifest['repolens']['historical_arithmetic_illustration']['prior_qualification_run'].endswith('/51680318679')
     # Every rendered row must preserve its exact manifest statement and source identity.
     for claim in manifest['claim_register']:
      row=page.locator('#claim-register .competency-row').filter(has=page.locator('#claim-'+claim['id']))
@@ -277,18 +279,18 @@ with tempfile.TemporaryDirectory() as tmp:
     if name=='chromium':
      context.grant_permissions(['clipboard-read','clipboard-write'],origin=url.split('/Portfolio/')[0])
      page.goto(url+'opsblaze/');page.locator('#toy-missing').check();page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
-     assert 'database connection error' not in page.evaluate('navigator.clipboard.readText()')
-     page.locator('#toy-missing').focus();page.keyboard.press('Space');expect(page.locator('.copy-status')).to_have_text('');assert 'database connection error' not in page.evaluate('navigator.clipboard.readText()');page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
-     assert 'database connection error' in page.evaluate('navigator.clipboard.readText()')
+     assert 'service_degradation' not in page.evaluate('navigator.clipboard.readText()')
+     page.locator('#toy-missing').focus();page.keyboard.press('Space');expect(page.locator('.copy-status')).to_have_text('');assert 'service_degradation' not in page.evaluate('navigator.clipboard.readText()');page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.')
+     assert 'service_degradation' in page.evaluate('navigator.clipboard.readText()')
      page.goto(url+'repolens/');page.locator('[data-copy]').focus();page.keyboard.press('Enter');expect(page.locator('.copy-status')).to_have_text('Copied.')
-     assert '// 2' in page.evaluate('navigator.clipboard.readText()')
-     page.locator('#toy-operator').select_option('true');expect(page.locator('.copy-status')).to_have_text('');assert '// 2' in page.evaluate('navigator.clipboard.readText()')
-     page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.');assert ' / 2' in page.evaluate('navigator.clipboard.readText()') and '// 2' not in page.evaluate('navigator.clipboard.readText()')
+     assert 'Required key\nunits' in page.evaluate('navigator.clipboard.readText()') and '{"quantity":2}' in page.evaluate('navigator.clipboard.readText()')
+     page.locator('#toy-operator').select_option('before');expect(page.locator('.copy-status')).to_have_text('');assert 'Required key\nunits' in page.evaluate('navigator.clipboard.readText()') and '{"quantity":2}' in page.evaluate('navigator.clipboard.readText()')
+     page.locator('[data-copy]').click();expect(page.locator('.copy-status')).to_have_text('Copied.');assert 'Required key\nquantity' in page.evaluate('navigator.clipboard.readText()') and 'Required key\nunits' not in page.evaluate('navigator.clipboard.readText()')
     # Controlled local API stub tests delayed resolution and rejection, not clipboard permission behavior.
     simulated=browser.new_context()
     simulated.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>new Promise((resolve,reject)=>{window.finishCopy=resolve;window.failCopy=reject})},configurable:true});Object.defineProperty(window,'matchMedia',{value:()=>{throw new Error('simulated unavailable preference API')},configurable:true});""")
     sp=simulated.new_page();sp.goto(url+'evidence/');expect(sp.locator('#theme')).not_to_be_visible();sp.locator('#search').fill('recount');expect(sp.locator('#search-status')).to_have_text('1 result')
-    sp.goto(url+'repolens/');sp.locator('[data-copy]').click();sp.locator('#toy-operator').select_option('true')
+    sp.goto(url+'repolens/');sp.locator('[data-copy]').click();sp.locator('#toy-operator').select_option('before')
     sp.evaluate('async()=>{window.finishCopy();await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('')
     sp.locator('[data-copy]').click();sp.evaluate('async()=>{window.failCopy(new Error("simulated rejection"));await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('Clipboard unavailable; select the text and copy.')
     simulated.close()
@@ -302,7 +304,7 @@ with tempfile.TemporaryDirectory() as tmp:
       back=page.locator(f'#note-{i} + .note-return a');back.focus();page.keyboard.press('Enter');assert page.url.endswith('writing/#notes-contents')
       assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     # Contextual evidence bridges are real links to the correct article-specific evidence.
-    note_paths=[('repolens/#demo','repolens/#evaluation'),('opsblaze/#benchmarks','opsblaze/#benchmark-insights'),('opsblaze/#reproducibility','evidence/#claim-register'),('opsblaze/#demo','opsblaze/#workflow-controls')]
+    note_paths=[('repolens/#demo','repolens/#evaluation'),('opsblaze/#engineering-decisions','opsblaze/#architecture'),('opsblaze/#benchmarks','opsblaze/#benchmark-insights'),('opsblaze/#workflow-controls','opsblaze/#engineering-decisions')]
     page.set_viewport_size({'width':320,'height':844});note_links=0
     for i,paths in enumerate(note_paths,1):
      for path in paths:
@@ -375,8 +377,8 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#atlas-runtime').focus();page.keyboard.press('ArrowLeft');expect(page.locator('.atlas-figure-program')).to_be_visible()
     assert page.locator('.atlas-figure-program').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
     page.goto(url+'repolens/#demo');expect(page.locator('#repo-studio')).to_be_visible()
-    page.locator('#toy-input').select_option('negative');page.locator('#toy-operator').select_option('true')
-    page.locator('input[name="repo-stage"][value="operator"]').check();expect(page.locator('#repo-stage-description')).to_contain_text('-2.5')
+    page.locator('#toy-input').select_option('both');page.locator('#toy-operator').select_option('before')
+    page.locator('input[name="repo-stage"][value="operator"]').check();expect(page.locator('#repo-stage-description')).to_contain_text('Before rename requires quantity.')
     page.locator('#toy-contract').check();page.locator('input[name="repo-stage"][value="compare"]').check()
     expect(page.locator('#repo-stage-description')).to_contain_text('Unknown')
     page.locator('input[name="repo-stage"][value="compare"]').focus();page.keyboard.press('ArrowLeft')
@@ -385,9 +387,9 @@ with tempfile.TemporaryDirectory() as tmp:
     page.goto(url+'opsblaze/#demo');expect(page.locator('#ops-player')).to_be_visible();expect(page.locator('#ops-play')).to_have_text('Play')
     # Re-rendering a paused, unchanged state on pageshow must not replace accessible text or attributes.
     assert page.evaluate('''async()=>{let count=0;const o=new MutationObserver(rs=>count+=rs.length);o.observe(document.querySelector('#ops-player'),{subtree:true,childList:true,attributes:true});window.dispatchEvent(new Event('pageshow'));await new Promise(r=>setTimeout(r,100));o.disconnect();return count}''')==0
-    page.locator('#ops-next').click();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency · connection error');expect(page.locator('#ops-player-status')).to_contain_text('Dependency · connection error')
-    page.locator('#toy-missing').check();expect(page.locator('#ops-stage-heading')).to_have_text('Dependency observation withheld');expect(page.locator('#ops-player-status')).to_contain_text('Dependency observation withheld')
-    page.locator('[data-ops-stage="3"]').click();expect(page.locator('#ops-stage-text')).to_contain_text('origin unresolved')
+    page.locator('#ops-next').click();expect(page.locator('#ops-stage-heading')).to_have_text('P06 · Target unavailable');expect(page.locator('#ops-player-status')).to_contain_text('P06 · Target unavailable')
+    page.locator('#toy-missing').check();expect(page.locator('#ops-stage-heading')).to_have_text('P13 · Missing telemetry');expect(page.locator('#ops-player-status')).to_contain_text('P13 · Missing telemetry')
+    page.locator('[data-ops-stage="2"]').click();expect(page.locator('#ops-stage-heading')).to_have_text('P13 · Abstained');expect(page.locator('#ops-stage-text')).to_contain_text('No ranked root');page.locator('#toy-missing').uncheck();expect(page.locator('#ops-stage-heading')).to_have_text('P06 · Ranked origin');expect(page.locator('#ops-stage-text')).to_contain_text('prom-app-target');page.locator('[data-ops-stage="3"]').click();expect(page.locator('#ops-stage-text')).to_contain_text('belongs to P07, not P13')
     page.locator('#ops-reset').click();expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 01 / 04')
     page.locator('#ops-play').click();expect(page.locator('#ops-play')).to_have_text('Pause')
     expect(page.locator('#ops-stage-counter')).to_have_text('SIGNAL 02 / 04',timeout=3500)
@@ -423,7 +425,7 @@ with tempfile.TemporaryDirectory() as tmp:
      print(f'No-JS native disclosure failed in {name}: {nojs_summary.bounding_box()}',file=sys.stderr,flush=True);raise
     nojs_summary.focus();np.keyboard.press('Enter');expect(nojs_detail).not_to_have_attribute('open','');np.keyboard.press('Enter');expect(nojs_detail).to_have_attribute('open','')
     assert not np.locator('#theme').is_visible()
-    expect(np.locator('#toy-input')).not_to_be_visible();expect(np.locator('[data-copy]')).not_to_be_visible();expect(np.locator('#toy-reference tbody tr')).to_have_count(4);expect(np.locator('#toy-verdict')).to_have_text('Mismatch')
+    expect(np.locator('#toy-input')).not_to_be_visible();expect(np.locator('[data-copy]')).not_to_be_visible();expect(np.locator('#toy-reference tbody tr')).to_have_count(4);expect(np.locator('#toy-verdict')).to_have_text('Mismatch');expect(np.locator('#toy-observed')).to_have_text('quantity');expect(np.locator('#toy-expected')).to_have_text('units')
     assert 'fixed example is shown' in np.locator('#demo noscript').text_content()
     np.goto(url+'opsblaze/');expect(np.locator('#filter')).not_to_be_visible();expect(np.locator('#benchmarks tbody tr:visible')).to_have_count(7);expect(np.locator('#toy-observation')).to_be_visible();expect(np.locator('#toy-missing')).not_to_be_visible()
     assert 'All seven measurements' in np.locator('#benchmarks noscript').text_content()
