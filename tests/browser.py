@@ -222,7 +222,21 @@ with tempfile.TemporaryDirectory() as tmp:
     sp.evaluate('async()=>{window.finishCopy();await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('')
     sp.locator('[data-copy]').click();sp.evaluate('async()=>{window.failCopy(new Error("simulated rejection"));await Promise.resolve()}');expect(sp.locator('.copy-status')).to_have_text('Clipboard unavailable; select the text and copy.')
     simulated.close()
-    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'result':'pass'})
+    # Contextual evidence bridges are real links to the correct article-specific evidence.
+    note_paths=[('repolens/#demo','repolens/#evaluation'),('opsblaze/#benchmarks','opsblaze/#benchmark-insights'),('opsblaze/#reproducibility','evidence/#claim-register'),('opsblaze/#demo','opsblaze/#workflow-controls')]
+    page.set_viewport_size({'width':320,'height':844});note_links=0
+    for i,paths in enumerate(note_paths,1):
+     for path in paths:
+      page.goto(url+'writing/#note-'+str(i))
+      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+      anchor=page.locator(f'#note-{i} .note-evidence a[href="/Portfolio/{path}"]')
+      expect(anchor).to_have_count(1)
+      anchor.focus();page.keyboard.press('Enter')
+      expect(page.locator('#'+path.split('#')[1])).to_be_visible()
+      assert page.url.endswith(path),(name,i,path,page.url)
+      note_links+=1
+    assert note_links==8
+    results.append({'browser':name,'interactions':'theme persistence, skip link, details, 16 toy UI configurations and contract restoration, missing evidence, section anchors, filters, search, mobile project navigation, Chromium clipboard','toy_ui_configurations':toy_states,'curated_topics':18,'new_search_destinations_verified':4,'agentic_gap_queries_verified':7,'gap_before_transferable':True,'review_path_before_competencies':True,'mobile_direct_demo':True,'responsive_tables_checked':len(WIDTHS)*2,'copy_race_and_denial_stub':True,'search_resilience':True,'nojs_routes_checked':4,'cross_tab_theme_and_storage_fallback':True,'repo_history_state':repo_history_state,'ops_history_state':{'forward_hidden':hidden,'back_hidden':hidden_back},'note_evidence_destinations_verified':note_links,'result':'pass'})
     if os.environ.get('AXE_JS'):
      for route in ROUTES:
       for theme in ('light','dark'):
@@ -234,7 +248,7 @@ with tempfile.TemporaryDirectory() as tmp:
        if axe['violations']:errors.append(str((route,theme,axe['violations'])))
     if os.environ.get('SCREENSHOTS') and name=='chromium':
      out=Path(os.environ['SCREENSHOTS']);out.mkdir(parents=True,exist_ok=True)
-     for route in ('','repolens/','opsblaze/'):
+     for route in ('','repolens/','opsblaze/','writing/'):
       for width in (390,1440):
        page.set_viewport_size({'width':width,'height':844 if width==390 else 900});page.goto(url+route);
        if page.locator('#theme').get_attribute('aria-label')=='Switch to light mode':page.locator('#theme').click()
@@ -257,6 +271,9 @@ with tempfile.TemporaryDirectory() as tmp:
     np.goto(url+'profile/#competencies');expect(np.locator('#competencies .competency-row').first).to_contain_text('Not demonstrated')
     expect(np.get_by_role('heading',name='Evidence still needed (learning goals, not completed work)')).to_be_visible()
     expect(np.locator('#competencies a[href="/Portfolio/repolens/#proposal-vs-proof"]')).to_be_visible()
+    np.set_viewport_size({'width':320,'height':844});np.goto(url+'writing/#note-4')
+    np.locator('#note-4 .note-evidence a[href="/Portfolio/opsblaze/#workflow-controls"]').click()
+    assert np.url.endswith('opsblaze/#workflow-controls');expect(np.locator('#workflow-controls')).to_be_visible()
     nojs.close();context.close()
  server.shutdown()
 report={'cases':results,'errors':errors}

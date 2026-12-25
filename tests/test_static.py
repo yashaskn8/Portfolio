@@ -312,6 +312,14 @@ class Qualification(unittest.TestCase):
   for name in ('TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json','TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json','recount_published_ranks.py'):self.assertIn(name,steps)
   self.assertIn('a38ff19d79e7851984c0505900c34e638d835c39',steps)
   self.assertIn('<pre id="recount-command"><code>python recount_published_ranks.py TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json</code></pre>',html)
+ def test_note_contextual_evidence(self):
+  html=(DIST/'writing/index.html').read_text()
+  expected=[('repolens/#demo','repolens/#evaluation'),('opsblaze/#benchmarks','opsblaze/#benchmark-insights'),('opsblaze/#reproducibility','evidence/#claim-register'),('opsblaze/#demo','opsblaze/#workflow-controls')]
+  for i,paths in enumerate(expected,1):
+   article=html.split(f'<article class="note" id="note-{i}">',1)[1].split('</article>',1)[0]
+   self.assertEqual(article.count('Related illustrations and evidence:'),1)
+   p=Parser();p.feed(article)
+   self.assertEqual([href for tag,href in p.links if tag=='a'],['/Portfolio/'+u for u in paths])
  def test_build_reproducible(self):
   import hashlib
   first={str(f.relative_to(DIST)):hashlib.sha256(f.read_bytes()).hexdigest() for f in DIST.rglob('*') if f.is_file()}
