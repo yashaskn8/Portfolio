@@ -209,7 +209,12 @@ with tempfile.TemporaryDirectory() as tmp:
      assert page.url.endswith(path)
      expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible()
 
-    page.goto(url);page.locator('#focus a[href="/Portfolio/profile/#competencies"]').click();assert page.url.endswith('profile/#competencies');expect(page.locator('#competencies')).to_contain_text('Not demonstrated')
+    page.goto(url);focus_link=page.locator('#focus a[href="/Portfolio/profile/#competencies"]')
+    try:
+     focus_link.click();expect(page).to_have_url(url+'profile/#competencies')
+    except Exception:
+     print(f'Native home competency navigation failed in {name}: actual URL {page.url}',file=sys.stderr,flush=True);raise
+    expect(page.locator('#competencies')).to_contain_text('Not demonstrated')
     for query in ('runtime agent','model integration','planning','memory','context','trajectory','learning goals'):
      page.goto(url+'evidence/');page.locator('#search').fill(query)
      expect(page.locator('#search-results li:visible')).to_have_count(1)
