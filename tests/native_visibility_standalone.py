@@ -1,7 +1,7 @@
 """Native Firefox and GTK WebKit tab qualification, without automation protocols.
 Test-only loopback observer scripts; production dist and app assets unchanged.
 """
-import hashlib, json, os, signal, subprocess, tempfile, threading, time, traceback, uuid
+import hashlib, json, os, signal, subprocess, tempfile, threading, time, traceback, uuid, shutil
 from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -48,7 +48,7 @@ function focusControl(el,label){
   if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')throw Error(label+' unavailable');
   el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});el.focus({preventScroll:true});
   if(document.activeElement!==el)throw Error(label+' focus not established');
-  emit(label,{target:el.id,activeElement:document.activeElement.id});
+  const r=el.getBoundingClientRect();emit(label,{target:el.id,activeElement:document.activeElement.id,rect:{left:r.left,top:r.top,width:r.width,height:r.height},documentFocus:document.hasFocus()});
 }
 let play=null,reset=null;
 function ready(before){
@@ -83,6 +83,11 @@ function visibility(e){
     }else if(phase!=='done'&&phase!=='failed')throw Error('unexpected visibility transition in phase '+phase);
   }catch(err){fail(err);}
 }
+document.addEventListener('pointermove',e=>{
+  if(!e.isTrusted||document.hidden)return;
+  if(kind==='capability'&&probe.snapshot){emit('readback',{trusted:true,events:probe.events,snapshot:snapshot(),clientX:e.clientX,clientY:e.clientY,hasFocus:document.hasFocus()});}
+  if(phase==='resume-focus'&&play){const r=play.getBoundingClientRect();emit('resume-pointer',{trusted:true,hit:play.contains(e.target),clientX:e.clientX,clientY:e.clientY,target:play.id,rect:{left:r.left,top:r.top,width:r.width,height:r.height},snapshot:snapshot()});}
+},{passive:true});
 function setup(){
   if(document.hidden||document.visibilityState!=='visible')throw Error('fixture not visibly foreground at arming');
   if(kind==='capability'){(NEUTRAL_CODE)();document.addEventListener('visibilitychange',visibility);phase='before';emit('before',{snapshot:snapshot()});return;}
@@ -164,6 +169,36 @@ def visual(g):
     if 'beacon' in g:return [g['beacon'],g['marks']]
     return g
 
+def await_phase_after(f,name,seq,seconds=5):
+    def read():
+        with f['lock']:rows=list(f['receipts'])
+        err=next((r for r in rows if r['phase']=='error'),None)
+        if err:raise AssertionError('fixture error '+str(err))
+        return next((r for r in rows if r['phase']==name and (r.get('seq') or 0)>seq),None)
+    return wait(read,'new receipt missing: '+name,seconds)
+
+def native_pointer(f,receipt,focus,phase):
+    wid=receipt['window_id'];check(command('xdotool','getactivewindow')==wid and f['title'] in command('xdotool','getwindowname',wid),'original native tab not active')
+    geo=dict(x.split('=',1) for x in command('xdotool','getwindowgeometry','--shell',wid).splitlines() if '=' in x)
+    vp=focus['viewport'];dpr=vp['dpr']
+    if phase=='resume-pointer':
+        rect=focus['rect'];cx=rect['left']+rect['width']/2;cy=rect['top']+rect['height']/2
+    else:cx=vp['width']/2+13;cy=vp['height']/2+17
+    x=round(cx*dpr+(int(geo['WIDTH'])-vp['width']*dpr)/2);y=round(cy*dpr+int(geo['HEIGHT'])-vp['height']*dpr)
+    with f['lock']:seq=max((r.get('seq') or 0 for r in f['receipts']),default=0)
+    command('xdotool','mousemove','--window',wid,str(x),str(y))
+    row=await_phase_after(f,phase,seq)
+    if phase=='resume-pointer' and not row.get('hit'):
+        seq=row['seq'];x+=round((cx-row['clientX'])*dpr);y+=round((cy-row['clientY'])*dpr)
+        command('xdotool','mousemove','--window',wid,str(x),str(y));row=await_phase_after(f,phase,seq)
+    check(row['trusted'] is True and row['snapshot']['state']=='visible' and not row['snapshot']['hidden'],'native pointer receipt not trusted/visible')
+    check(command('xdotool','getactivewindow')==wid and f['title'] in command('xdotool','getwindowname',wid),'native original tab lost activation')
+    receipt.setdefault('native_pointer_receipts',[]).append(row)
+    if phase=='resume-pointer':
+        check(row.get('hit') is True and row.get('target')==focus['target'] and row['snapshot']['run']=='off','native pointer target not proven; no click')
+        command('xdotool','click','--clearmodifiers','1')
+    return row
+
 def trusted_click(f,name,target):
     row=await_phase(f,name);check(row['trusted'] is True and row['target']==target,'native trusted click not established '+name)
     return row
@@ -193,26 +228,44 @@ def one(p,name,kind,receipt):
             (profile/'user.js').write_text('\n'.join('user_pref('+json.dumps(k)+','+json.dumps(val)+');' for k,val in prefs.items()))
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(FixtureHandler,directory=tmp));server.fixture=f;threading.Thread(target=server.serve_forever,daemon=True).start()
         base=f'http://127.0.0.1:{server.server_port}';url=base+f['route']+'?native='+f['token']+('#demo' if kind in ('repo','ops') else '')
-        executable=getattr(p,name).executable_path;check(Path(executable).is_file(),'pinned registry binary unavailable')
+        if name=='firefox':
+            executable=shutil.which('firefox');check(executable is not None,'runner stock Firefox not installed; no substitute')
+            check('ms-playwright' not in str(Path(executable).resolve()),'stock Firefox resolves to Playwright registry')
+            pkg=command('dpkg-query','-W','-f=${binary:Package}\t${Version}\t${Architecture}\t${Status}','firefox')
+            check('install ok installed' in pkg,'runner Firefox apt package not installed')
+            receipt['stock_firefox_version']=command(executable,'--version')
+            receipt['stock_firefox_package']=pkg
+            receipt['stock_launcher_sha256']=sha(Path(executable).resolve().read_bytes())
+            receipt['canonical_pinned_firefox_registry_executable']=p.firefox.executable_path
+            receipt['launch']='stock runner Firefox independent native lifecycle; pinned Playwright original tests unchanged'
+        else:executable=getattr(p,name).executable_path
+        check(Path(executable).is_file(),'native binary unavailable')
         argv=[executable,'-no-remote','-new-instance','-profile',str(profile),url] if name=='firefox' else [executable,'--user-data-dir='+str(profile),url]
-        receipt.update({'registry_executable':executable,'argv':argv,'url':url})
+        receipt.update({'launch_executable':executable,'argv':argv,'url':url})
+        if name=='webkit':receipt['registry_executable']=executable
         proc=None;logpath=t/'browser.log'
         try:
             with logpath.open('wb') as log:
                 proc=subprocess.Popen(argv,stdout=log,stderr=subprocess.STDOUT,env=env,start_new_session=True)
                 loaded=await_phase(f,'loaded',25);check(loaded['href']==url and loaded['hidden'] is False and loaded['state']=='visible' and loaded['reduced'] is False,'initial native fixture not visibly loaded with motion enabled')
                 receipt['user_agent']=loaded['userAgent'];receipt.update(os_window(f['title'],name));wid=receipt['window_id'];pid=receipt['window_pid'];exe=Path(receipt['window_executable']).resolve()
-                if name=='firefox':check(exe==Path(executable).resolve(),'wrong pinned Firefox native binary')
+                if name=='firefox':
+                    check('ms-playwright' not in str(exe) and 'firefox' in str(exe).lower(),'not stock Firefox native binary')
+                    receipt['stock_firefox_executable_owner']=command('dpkg-query','-S',str(exe))
+                    check(any(line.startswith(('firefox:','firefox:amd64:','firefox:arm64:')) for line in receipt['stock_firefox_executable_owner'].splitlines()),'stock Firefox executable package ownership unverified')
+                    receipt['stock_firefox_executable_sha256']=sha(exe.read_bytes())
                 else:check(Path(executable).resolve().parent in exe.parents and 'minibrowser-gtk' in str(exe),'wrong pinned GTK WebKit native binary')
                 cmdline=Path('/proc',pid,'cmdline').read_bytes().decode(errors='replace').split('\0');receipt['native_process_argv']=cmdline
                 check(not any(x.startswith(('-juggler-pipe','--juggler-pipe','--inspector-pipe','--inspector-port','--remote-debugging-port','--remote-debugging-pipe','--remote-debugging-address','--enable-automation','--automation','--headless','-headless')) for x in cmdline),'native browser emulation/automation flag detected')
-                command('xdotool','windowsize','--sync',wid,'1440','900');f['armed'].set()
+                command('xdotool','windowsize','--sync',wid,'1440','900');command('xdotool','mousemove','--window',wid,'5','5');f['armed'].set()
                 if kind in ('repo','ops'):
                     reset='repo-tour-reset' if kind=='repo' else 'ops-reset';play='repo-tour-toggle' if kind=='repo' else 'ops-play'
                     check(await_phase(f,'reset-focus')['activeElement']==reset,'reset focus mismatch');key('Return');trusted_click(f,'reset-click',reset)
                     check(await_phase(f,'play-focus')['activeElement']==play,'play focus mismatch');key('Return');trusted_click(f,'play-click',play)
                 before_row=await_phase(f,'before');before=before_row['snapshot'];receipt['before']=before;receipt['actual_viewport']=before_row['viewport'];check(before['state']=='visible' and not before['hidden'],'actual visible sample missing')
                 native_tab_cycle(f,base,receipt)
+                if kind=='capability':
+                    final_readback=native_pointer(f,receipt,before_row,'readback');receipt['native_final_readback']=final_readback
                 hrow=await_phase(f,'hidden');vrow=await_phase(f,'foreground');h=hrow['snapshot'];v=vrow['snapshot'];receipt.update({'hidden':h,'foreground':v,'events':vrow['events'],'actual_cancellations':vrow['cancellations']})
                 check(h['trusted'] is True and v['trusted'] is True and h['type']==v['type']=='visibilitychange','native event trust absent');check(h['hidden'] is True and h['state']=='hidden' and v['hidden'] is False and v['state']=='visible','actual hidden→visible transition absent');check(before['t']<=h['t'] and v['t']-h['t']>=2000,'native hidden duration too short')
                 check(hrow['href']==vrow['href']==url,'original tab URL changed')
@@ -223,7 +276,7 @@ def one(p,name,kind,receipt):
                     if typ=='timer':check(any(x['id'] in active for x in genuine),'previously active timer not canceled by hide')
                     check(before['counts'][typ]['hiddenFires']==hc['hiddenFires']==vc['hiddenFires'],'callback fired while genuinely hidden');check(h['geometry']==v['geometry'],'actual graphical state advanced while truly hidden')
                     if kind in ('repo','ops'):
-                        check(before['run']=='on' and h['run']=='off' and v['run']=='off','finite playback did not stop or auto-resumed');static=await_phase(f,'foreground-static')['snapshot'];check(static['geometry']==v['geometry'] and static['run']=='off','finite playback drifted without user action');check(await_phase(f,'resume-focus')['activeElement']==play,'resume focus mismatch');key('Return');trusted_click(f,'resume-click',play)
+                        check(before['run']=='on' and h['run']=='off' and v['run']=='off','finite playback did not stop or auto-resumed');static=await_phase(f,'foreground-static')['snapshot'];check(static['geometry']==v['geometry'] and static['run']=='off','finite playback drifted without user action');resume_focus=await_phase(f,'resume-focus');check(resume_focus['activeElement']==play,'resume focus mismatch');native_pointer(f,receipt,resume_focus,'resume-pointer');trusted_click(f,'resume-click',play)
                 after=await_phase(f,'after')['snapshot'];receipt['after']=after;check(after['state']=='visible' and not after['hidden'],'foreground resumption absent')
                 if kind!='capability':check(visual(after['geometry'])!=visual(v['geometry']),'foreground actual geometry did not advance')
                 with f['lock']:served_requests=list(f['served_requests'])

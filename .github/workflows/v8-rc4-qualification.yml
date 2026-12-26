@@ -1,4 +1,4 @@
-name: V8 RC4 isolated qualification
+name: V8 RC7 isolated qualification
 on:
   push:
     branches: ['qualification/v8-rc4']
@@ -101,7 +101,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: v8-rc4-qualification-evidence
+          name: v8-rc7-qualification-evidence
           path: |
             qualification/
             ${{ runner.temp }}/portfolio-screenshots/

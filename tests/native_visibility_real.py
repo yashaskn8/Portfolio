@@ -135,7 +135,7 @@ def one(p,name,base,kind,receipt):
             page.goto(base+suffix)
             token='NativeVisibility-'+uuid.uuid4().hex
             page.evaluate('(token)=>document.title=token',token)
-            receipt.update(os_window(token,name));receipt['actual_viewport']=page.evaluate('()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio})')
+            receipt.update(os_window(token,name));command('xdotool','mousemove','--window',receipt['window_id'],'5','5');receipt['actual_viewport']=page.evaluate('()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio})')
             if name=='chromium':check(Path(receipt['window_executable']).resolve()==Path(launch['registry_executable']).resolve(),'native executable differs from pinned executable')
             if kind=='capability':
                 page.evaluate(NEUTRAL);receipt['before']=snap(page)
