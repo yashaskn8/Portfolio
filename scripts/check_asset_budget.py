@@ -14,7 +14,7 @@ EXPECTED['index.html'].add('home.css')
 for route in ROUTES:
  if route!='opsblaze/index.html':EXPECTED[route].discard('app.js')
 EXPECTED['writing/index.html'].add('writing.css')
-for css,routes in {'policy.css':('privacy/index.html','accessibility/index.html','404.html'),'editorial.css':('profile/index.html','evidence/index.html','writing/index.html'),'project-base.css':('repolens/index.html','opsblaze/index.html')}.items():
+for css,routes in {'policy.css':('privacy/index.html','accessibility/index.html','404.html'),'editorial.css':('profile/index.html','evidence/index.html','writing/index.html'),'home-base.css':('index.html',),'repolens-base.css':('repolens/index.html',),'project-base.css':('opsblaze/index.html',)}.items():
  for route in routes:EXPECTED[route].remove('style.css');EXPECTED[route].add(css)
 EXPECTED['repolens/index.html'].add('repolens.css')
 EXPECTED['opsblaze/index.html'].update({'opsblaze.css','opsblaze.js'})

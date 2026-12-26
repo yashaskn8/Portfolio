@@ -1,0 +1,91 @@
+name: V8 RC4 isolated qualification
+on:
+  push:
+    branches: ['qualification/v8-rc4']
+permissions:
+  contents: read
+concurrency:
+  group: v8-rc4-isolated-qualification
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/qualification/v8-rc4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build and static qualification
+        id: build
+        shell: bash
+        run: |
+          mkdir -p qualification
+          git rev-parse HEAD > qualification/source-commit.txt
+          uname -a > qualification/runner.txt
+          cat /etc/os-release >> qualification/runner.txt
+          python build.py
+          python tests/test_static.py 2>&1 | tee qualification/static.txt
+          node --check dist/app.js
+          node --check dist/repolens.js
+          node --check dist/opsblaze.js
+          node --check dist/hero-motion.js
+          python scripts/check_asset_budget.py > qualification/asset-budget.json
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > qualification/dist-sha256.txt
+      - name: Install pinned QA tools
+        id: tools
+        if: always()
+        run: |
+          mkdir -p qualification
+          python -m pip install -r qa/requirements.txt
+          python -m playwright install --with-deps chromium firefox webkit
+          npm ci --prefix qa --ignore-scripts --no-fund --no-audit
+          python -m playwright --version > qualification/playwright-version.txt
+      - name: Existing browser and axe checks
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
+        env:
+          AXE_JS: ${{ github.workspace }}/qa/node_modules/axe-core/axe.min.js
+          SCREENSHOTS: ${{ runner.temp }}/portfolio-screenshots
+        run: python tests/browser.py > qualification/browser.json 2> qualification/browser.stderr
+      - name: Existing accessibility modes
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
+        run: python tests/accessibility_modes.py > qualification/accessibility-modes.json 2> qualification/accessibility-modes.stderr
+      - name: Existing motion checks
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
+        run: python tests/motion.py > qualification/motion.json 2> qualification/motion.stderr
+      - name: Supplemental genuinely headed tab visibility
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
+        run: |
+          command -v xvfb-run
+          xvfb-run -a -s '-screen 0 1440x900x24' python tests/native_visibility.py > qualification/native-visibility.stdout 2> qualification/native-visibility.stderr
+      - name: Lighthouse laboratory audit - original nine routes and gate
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
+        run: |
+          mkdir -p qualification .preview
+          ln -s ../dist .preview/Portfolio
+          python -m http.server 8000 --bind 127.0.0.1 --directory .preview &
+          SERVER=$!
+          trap 'kill $SERVER' EXIT
+          sleep 2
+          export CHROME_PATH=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          status=0
+          for route in home repolens opsblaze evidence profile writing privacy accessibility 404; do
+            path="$route/"
+            output="qualification/lighthouse-$route.json"
+            if [ "$route" = home ]; then path=""; output="qualification/lighthouse.json"; fi
+            if [ "$route" = 404 ]; then path="404.html"; fi
+            qa/node_modules/.bin/lighthouse "http://127.0.0.1:8000/Portfolio/$path" --chrome-flags="--headless --no-sandbox" --output=json --output-path="$output" --quiet || status=1
+            python scripts/check_lighthouse.py "$output" || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v8-rc4-qualification-evidence
+          path: |
+            qualification/
+            ${{ runner.temp }}/portfolio-screenshots/

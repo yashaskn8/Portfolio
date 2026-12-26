@@ -15,10 +15,12 @@ import re
 GROUPS = {
     'policy.css': ('privacy/index.html', 'accessibility/index.html', '404.html'),
     'editorial.css': ('profile/index.html', 'evidence/index.html', 'writing/index.html'),
-    'project-base.css': ('repolens/index.html', 'opsblaze/index.html'),
+    'home-base.css': ('index.html',),
+    'repolens-base.css': ('repolens/index.html',),
+    'project-base.css': ('opsblaze/index.html',),
 }
 DYNAMIC_CLASSES = {'is-ready'}
-RUNTIME_FILES = ('app.js', 'repolens.js', 'opsblaze.js')
+RUNTIME_FILES = ('app.js', 'repolens.js', 'opsblaze.js', 'hero-motion.js')
 
 
 class Inventory(HTMLParser):
