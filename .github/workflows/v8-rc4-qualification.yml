@@ -67,10 +67,14 @@ jobs:
             command -v xvfb-run openbox xdotool xprop
             dpkg-query -W openbox xdotool x11-utils
           } 2>&1 | tee qualification/native-window-tools.txt
-      - name: Supplemental actual native tab and window visibility
+      - name: Supplemental Chromium actual native background tab
         if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success' && steps.native_tools.outcome == 'success'
         run: |
-          xvfb-run -a -s '-screen 0 1600x1000x24' bash -c 'openbox >qualification/openbox.log 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT; for i in {1..60}; do xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id #" && break; sleep .1; done; python tests/native_visibility_real.py' > qualification/native-visibility-real.stdout 2> qualification/native-visibility-real.stderr
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -c 'openbox >qualification/openbox-chromium.log 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT; for i in {1..60}; do xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id #" && break; sleep .1; done; NATIVE_VISIBILITY_CHROMIUM_ONLY=1 python tests/native_visibility_real.py' > qualification/native-visibility-real.stdout 2> qualification/native-visibility-real.stderr
+      - name: Supplemental standalone Firefox and WebKit actual native tabs
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success' && steps.native_tools.outcome == 'success'
+        run: |
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -c 'openbox >qualification/openbox-standalone.log 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT; for i in {1..60}; do xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id #" && break; sleep .1; done; python tests/native_visibility_standalone.py' > qualification/native-visibility-standalone.stdout 2> qualification/native-visibility-standalone.stderr
       - name: Exact normal-motion timing and raw rendering traces
         if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
         run: python tests/hosted_motion_perf.py > qualification/normal-motion.stdout 2> qualification/normal-motion.stderr

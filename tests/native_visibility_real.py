@@ -13,6 +13,10 @@ import threading
 OUT=Path(os.environ.get('NATIVE_REAL_OUT','qualification/native-visibility-real.json'))
 OUT.parent.mkdir(parents=True,exist_ok=True)
 SCOPE={'chromium':'native_background_tab','firefox':'native_minimized_window','webkit':'native_minimized_window'}
+# Default retains previous all-three scope. Standalone Firefox/WebKit qualification
+# uses separately required native test step because their Playwright transports
+# force visible activity state. The Chromium-only option does not waive either.
+NAMES=('chromium',) if os.environ.get('NATIVE_VISIBILITY_CHROMIUM_ONLY')=='1' else tuple(SCOPE)
 # Extend the original scheduling observer by recording actual active cancellation,
 # preserve native methods/return values. Never alter document visibility.
 TRACK_CANCEL = '''(()=>{const raf=window.cancelAnimationFrame,timer=window.clearInterval;
@@ -163,7 +167,7 @@ def one(p,name,base,kind,receipt):
             raise
 
 def main():
-    result={'headed':True,'display':os.environ.get('DISPLAY'),'capabilities':[],'rows':[],'errors':[]}
+    result={'headed':True,'display':os.environ.get('DISPLAY'),'browsers':list(NAMES),'capabilities':[],'rows':[],'errors':[]}
     try:
         check(bool(result['display']),'native DISPLAY missing')
         result['window_manager']=command('xprop','-root','_NET_SUPPORTING_WM_CHECK');check('window id #' in result['window_manager'],'no real EWMH window manager observed')
@@ -173,7 +177,7 @@ def main():
             server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=temp));threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}/Portfolio/'
             try:
                 with sync_playwright() as p:
-                    for name in SCOPE:
+                    for name in NAMES:
                         cap={};result['capabilities'].append(cap)
                         try:one(p,name,base.replace('/Portfolio/','/'),'capability',cap)
                         except Exception:
@@ -186,7 +190,7 @@ def main():
             finally:server.shutdown();server.server_close()
     except Exception:result['errors'].append({'status':'ERROR','traceback':traceback.format_exc()})
     finally:
-        result['pass']=not result['errors'] and len(result['rows'])==9 and len(result['capabilities'])==3 and all(x['status']=='PASS' for x in result['rows']+result['capabilities'])
+        result['pass']=not result['errors'] and len(result['rows'])==len(NAMES)*3 and len(result['capabilities'])==len(NAMES) and all(x['status']=='PASS' for x in result['rows']+result['capabilities'])
         OUT.write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2))
     return 0 if result['pass'] else 1
 if __name__=='__main__':raise SystemExit(main())
