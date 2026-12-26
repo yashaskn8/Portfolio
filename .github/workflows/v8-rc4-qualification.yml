@@ -11,7 +11,7 @@ jobs:
   validate:
     if: github.ref == 'refs/heads/qualification/v8-rc4'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -57,11 +57,23 @@ jobs:
       - name: Existing motion checks
         if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
         run: python tests/motion.py > qualification/motion.json 2> qualification/motion.stderr
-      - name: Supplemental genuinely headed tab visibility
+      - name: Install native window-manager tools for actual visibility
+        id: native_tools
         if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
+        shell: bash
         run: |
-          command -v xvfb-run
-          xvfb-run -a -s '-screen 0 1440x900x24' python tests/native_visibility.py > qualification/native-visibility.stdout 2> qualification/native-visibility.stderr
+          { sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends openbox xdotool x11-utils
+            command -v xvfb-run openbox xdotool xprop
+            dpkg-query -W openbox xdotool x11-utils
+          } 2>&1 | tee qualification/native-window-tools.txt
+      - name: Supplemental actual native tab and window visibility
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success' && steps.native_tools.outcome == 'success'
+        run: |
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -c 'openbox >qualification/openbox.log 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT; for i in {1..60}; do xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id #" && break; sleep .1; done; python tests/native_visibility_real.py' > qualification/native-visibility-real.stdout 2> qualification/native-visibility-real.stderr
+      - name: Exact normal-motion timing and raw rendering traces
+        if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
+        run: python tests/hosted_motion_perf.py > qualification/normal-motion.stdout 2> qualification/normal-motion.stderr
       - name: Lighthouse laboratory audit - original nine routes and gate
         if: always() && steps.build.outcome == 'success' && steps.tools.outcome == 'success'
         run: |
